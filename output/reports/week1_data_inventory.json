@@ -1,0 +1,40 @@
+{
+  "generated_at_utc": "2026-10-24T17:53:07.771847+00:00",
+  "zones": {
+    "attributes_path": "data/raw/morocco_communes/arrondissements.csv",
+    "boundaries_path": "data/raw/morocco_communes/arrondissements.geojson",
+    "attribute_rows_total": 41,
+    "casablanca_attribute_rows": 16,
+    "geojson_features": 16,
+    "unique_attribute_codes": 16,
+    "unique_boundary_codes": 16,
+    "codes_match": true,
+    "missing_boundaries": [],
+    "missing_attributes": []
+  },
+  "porto": {
+    "path": "data/raw/porto/train.csv",
+    "bytes": 1942848724,
+    "rows_scanned": 1710670,
+    "accepted_rows": 1674152,
+    "rejected_missing_data": 10,
+    "rejected_invalid_timestamp": 0,
+    "rejected_invalid_polyline": 0,
+    "rejected_short_polyline": 36508,
+    "columns": [
+      "TRIP_ID",
+      "CALL_TYPE",
+      "ORIGIN_CALL",
+      "ORIGIN_STAND",
+      "TAXI_ID",
+      "TIMESTAMP",
+      "DAY_TYPE",
+      "MISSING_DATA",
+      "POLYLINE"
+    ],
+    "missing_required_columns": [],
+    "period_start_utc": "2013-07-01T00:00:53+00:00",
+    "period_end_utc": "2014-06-30T23:59:14+00:00",
+    "scan_complete": true
+  }
+}

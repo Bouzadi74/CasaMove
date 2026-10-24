@@ -1,0 +1,42 @@
+project:
+  name: CasaMove
+  slot_minutes: 30
+  target_column: demand_next_30min
+  source_timezone: Europe/Lisbon
+  display_timezone: Africa/Casablanca
+  expected_zone_count: 16
+
+paths:
+  data_root: data
+  raw: data/raw
+  bronze: data/bronze
+  silver: data/silver
+  gold: data/gold
+  features: data/features
+  checkpoints: data/checkpoints
+  models: models
+
+sources:
+  porto_trips: data/raw/porto/train.csv
+  arrondissement_attributes: data/raw/morocco_communes/arrondissements.csv
+  arrondissement_boundaries: data/raw/morocco_communes/arrondissements.geojson
+  weather: data/raw/weather/porto_hourly.csv
+
+streaming:
+  kafka_bootstrap_servers: localhost:9092
+  raw_topic: casamove.raw.trips
+  prediction_topic: casamove.predictions
+  trigger_interval: 30 seconds
+
+serving:
+  cassandra_host: localhost
+  keyspace: casamove
+  predictions_table: demand_predictions
+
+ml:
+  train_months: 9
+  validation_months: 1
+  test_months: 2
+  random_seed: 42
+  metrics: [rmse, mae]
+

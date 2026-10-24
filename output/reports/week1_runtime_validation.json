@@ -1,0 +1,20 @@
+﻿{
+    "validated_at_utc":  "2026-10-24T18:25:31.8205412Z",
+    "services_running":  [
+                             "kafka",
+                             "namenode",
+                             "datanode-1",
+                             "datanode-2",
+                             "spark-master",
+                             "spark-worker-1",
+                             "spark-worker-2"
+                         ],
+    "hdfs_live_datanodes":  2,
+    "hdfs_replication":  2,
+    "spark_workers":  2,
+    "kafka_topic":  "casamove.raw.trips",
+    "kafka_partitions":  3,
+    "producer_events_published_this_run":  10,
+    "kafka_messages_available":  20,
+    "status":  "passed"
+}

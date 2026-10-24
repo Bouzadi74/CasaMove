@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+
+# Local configuration and secrets
+.env
+*.local.yaml
+
+# Data and runtime artifacts
+data/raw/*
+data/bronze/*
+data/silver/*
+data/gold/*
+data/features/*
+data/checkpoints/*
+models/*
+logs/*
+tmp/*
+
+# Keep directory markers and documentation
+!data/**/.gitkeep
+!data/README.md
+!data/raw/manifest.sha256
+!models/.gitkeep
+!logs/.gitkeep
+
+# Generated academic artifacts
+output/pdf/
+

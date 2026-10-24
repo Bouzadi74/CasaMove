@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "casamove"
+version = "0.1.0"
+description = "Big Data taxi-demand forecasting pipeline for the CasaMove academic project"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+data = [
+  "pandas>=2.2,<3",
+  "pyarrow>=17,<22",
+]
+geo = [
+  "geopandas>=1.0,<2",
+  "shapely>=2.0,<3",
+]
+spark = [
+  "pyspark>=3.5,<4.1",
+]
+kafka = [
+  "confluent-kafka>=2.6,<3",
+]
+cassandra = [
+  "cassandra-driver>=3.29,<4",
+]
+dev = [
+  "pytest>=8,<10",
+  "ruff>=0.8,<1",
+]
+all = [
+  "pandas>=2.2,<3",
+  "pyarrow>=17,<22",
+  "geopandas>=1.0,<2",
+  "shapely>=2.0,<3",
+  "pyspark>=3.5,<4.1",
+  "confluent-kafka>=2.6,<3",
+  "cassandra-driver>=3.29,<4",
+  "pytest>=8,<10",
+  "ruff>=0.8,<1",
+]
+
+[project.scripts]
+casamove = "casamove.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
