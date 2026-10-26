@@ -1,62 +1,164 @@
 # CasaMove
 
-CasaMove est un pipeline Big Data académique qui prévoit, pour chacun des 16 arrondissements de Casablanca, le nombre de courses de taxi qui commenceront pendant les 30 minutes suivantes. L'historique des événements provient du jeu de données Porto Taxi Trajectories. L'utilisation de la géographie de Casablanca constitue une adaptation académique explicite et ne signifie pas que les courses ont réellement eu lieu à Casablanca.
+> Pipeline Big Data académique de prévision de la demande de taxis à Casablanca.
 
-## État actuel
+CasaMove cherche à répondre à une question simple : **combien de courses de taxi commenceront dans chacun des 16 arrondissements de Casablanca pendant les 30 prochaines minutes ?**
 
-L'étape 0 est définie et documentée. Ce dépôt contient la structure initiale, le contrat de configuration, le point d'entrée en ligne de commande, les zones de données, les tests et les limites d'implémentation du futur pipeline.
+Le projet transforme des trajectoires historiques en événements, les agrège par zone et par créneau temporel, puis compare plusieurs modèles de prévision. Il couvre toute la chaîne, depuis l'ingestion distribuée jusqu'à la restitution des prédictions.
+
+> [!IMPORTANT]
+> Les événements de mobilité proviennent du jeu de données **Porto Taxi Trajectories**. Leur utilisation avec la géographie de Casablanca est une adaptation académique : les courses n'ont pas été observées à Casablanca et le projet ne doit jamais les présenter comme telles.
+
+## L'idée générale
+
+```mermaid
+flowchart LR
+    A[Trajectoires de taxis<br/>Porto] --> B[Départs de courses<br/>horodatés]
+    B --> C[Transposition spatiale<br/>académique]
+    D[16 arrondissements<br/>de Casablanca] --> C
+    C --> E[Comptage par zone<br/>toutes les 30 minutes]
+    E --> F[Historique et variables<br/>sans fuite temporelle]
+    F --> G[Modèles de prévision]
+    G --> H[Demande prévue<br/>à +30 minutes]
+```
+
+Chaque ligne utile du jeu Porto devient un **événement de départ de course** :
+
+- identifiant : `TRIP_ID` ;
+- instant de l'événement : `TIMESTAMP` ;
+- position d'origine : premier point de `POLYLINE` ;
+- zone cible : arrondissement de Casablanca obtenu après la transposition spatiale documentée.
+
+Les événements invalides sont rejetés avec traçabilité. CasaMove construit ensuite une grille complète `arrondissement × créneau de 30 minutes`, y compris les créneaux où aucune course n'est observée.
+
+## Ce que le modèle apprend
+
+Pour une zone et un créneau donnés, la cible `demand_next_30min` correspond au nombre de départs observés pendant le créneau suivant.
+
+```mermaid
+flowchart LR
+    T2[Créneaux passés<br/>t-2, t-1] --> X[Variables disponibles<br/>à l'instant t]
+    T1[Calendrier, zone<br/>et demande à t] --> X
+    X --> M[Modèle]
+    M --> Y[Prévision de la demande<br/>entre t+30 et t+60 min]
+```
+
+L'évaluation respecte l'ordre du temps : entraînement, validation puis test. Les transformations sont ajustées uniquement sur l'entraînement, et les variables retardées ou glissantes ne peuvent utiliser aucune information future.
+
+Deux références naïves sont comparées à trois modèles Spark ML :
+
+- régression linéaire ;
+- Random Forest Regressor ;
+- GBT Regressor.
+
+Les performances sont mesurées avec la **RMSE** et la **MAE**, globalement et pour chaque arrondissement.
+
+## Architecture Big Data cible
+
+```mermaid
+flowchart TB
+    P[Porto Taxi Trajectories] -->|relecture des événements| K[Kafka]
+    K --> SS[Spark Structured Streaming]
+    K --> BR[(HDFS · Bronze)]
+
+    BR --> B[Spark SQL · Traitement batch]
+    Z[Limites et attributs<br/>des arrondissements] --> B
+    B --> SI[(HDFS · Silver)]
+    SI --> GO[(HDFS · Gold)]
+    GO --> FE[(HDFS · Features)]
+
+    FE --> ML[Spark ML<br/>entraînement et évaluation]
+    ML --> MD[(Modèle retenu)]
+    MD --> SS
+    SS --> CA[(Cassandra<br/>prédictions)]
+    CA --> DA[Tableau de bord<br/>optionnel]
+```
+
+La plateforme finale comprend :
+
+- Kafka pour transporter les événements ;
+- HDFS/Parquet pour conserver les couches Bronze, Silver, Gold et Features ;
+- Spark SQL pour les traitements distribués ;
+- Spark ML pour l'entraînement et l'évaluation ;
+- Spark Structured Streaming pour l'inférence continue ;
+- Cassandra pour servir les prédictions ;
+- Grafana en option pour leur visualisation.
+
+Le cluster académique cible comporte un master Spark, deux workers, un NameNode HDFS et deux DataNodes avec un facteur de réplication égal à 2.
+
+## Sources de données
+
+- **Porto Taxi Trajectories** : unique source des événements de courses.
+- **HCP RGPH 2024** : population, ménages, superficie et densité des zones.
+- **Morocco Communes / OpenStreetMap** : référentiel et géométries des arrondissements.
+- **Météo** : source optionnelle, conservée uniquement si elle améliore les résultats de validation.
+
+Les datasets restent locaux dans `data/raw` et ne sont jamais versionnés dans Git. Seuls leur organisation et leur manifeste d'intégrité sont conservés dans le dépôt.
+
+## Cycle de vie des données
+
+```mermaid
+flowchart LR
+    R[Raw<br/>sources immuables] --> B[Bronze<br/>événements parsés]
+    B --> S[Silver<br/>courses valides et zonées]
+    S --> G[Gold<br/>grille zone-temps complète]
+    G --> F[Features<br/>variables et cible ML]
+    F --> P[Prédictions<br/>Cassandra]
+```
 
 ## Organisation du dépôt
 
 ```text
-config/                   Configuration partagée du projet
-data/                     Zones locales de données non suivies par Git
+config/                   Configuration centralisée
+data/                     Zones Raw, Bronze, Silver, Gold et Features
 docs/                     Architecture, contrats et décisions
-infra/                    Définitions des conteneurs et du cluster
-notebooks/                Exploration temporaire uniquement
-scripts/                  Scripts Windows d'installation et de vérification
-src/casamove/             Package Python de production
-  ingestion/              Relecture des fichiers et producteurs Kafka
-  batch/                  Nettoyage, mapping, agrégation et variables
+infra/                    Kafka, Spark, HDFS et services Docker
+notebooks/                Exploration, jamais logique de production
+scripts/                  Installation et vérification du projet
+src/casamove/             Package Python principal
+  ingestion/              Relecture des courses et production Kafka
+  batch/                  Nettoyage, zonage et agrégation
   ml/                     Entraînement et évaluation
-  streaming/              Inférence avec Structured Streaming
-  serving/                Adaptateurs de sortie vers Cassandra
-tests/                    Tests automatisés rapides
-output/docx/              Livrables académiques
+  streaming/              Inférence Spark en continu
+  serving/                Écriture des prédictions dans Cassandra
+tests/                    Tests automatisés
 ```
+
+## Progression du projet
+
+```mermaid
+flowchart LR
+    S0[Étape 0<br/>cadrage] --> S1[Semaine 1<br/>plateforme]
+    S1 --> S2[Ingestion et<br/>couche Bronze]
+    S2 --> S3[Nettoyage et<br/>couche Silver]
+    S3 --> S4[Agrégation et<br/>features]
+    S4 --> S5[Modélisation<br/>Spark ML]
+    S5 --> S6[Streaming et<br/>Cassandra]
+    S6 --> S7[Évaluation et<br/>démonstration]
+```
+
+La semaine 1 valide déjà le socle distribué : Kafka, un master et deux workers Spark, un NameNode et deux DataNodes HDFS. Elle vérifie également la publication et la relecture d'événements Porto.
 
 ## Démarrage rapide
 
-Prérequis : Docker Desktop. Python 3.11 ou 3.12 et Java 17 sont également nécessaires pour exécuter les outils hors des conteneurs.
+Prérequis : Docker Desktop. Python 3.11 ou 3.12 et Java 17 sont nécessaires pour exécuter les outils hors des conteneurs.
 
 ```powershell
 Copy-Item .env.example .env
 ./scripts/bootstrap.ps1
 ./scripts/check.ps1
-python -m casamove show-config
-```
-
-Pour démarrer et contrôler le jalon de la semaine 1 :
-
-```powershell
 ./scripts/week1-up.ps1
 ./scripts/week1-verify.ps1
 ```
 
-Pour générer le rapport d'inventaire complet des données :
+Pour contrôler les sources placées dans `data/raw` :
 
 ```powershell
 python -m casamove inspect-data
 ```
 
-Placez les fichiers sources téléchargés selon les indications de `data/README.md`. Les jeux de données ne doivent pas être ajoutés à Git.
+Les consignes de placement des fichiers sont détaillées dans [`data/README.md`](data/README.md). L'architecture, les contrats et l'avancement sont documentés dans [`docs/`](docs/).
 
-## Étapes prévues
+## Principe directeur
 
-1. Inventorier et valider toutes les sources téléchargées.
-2. Implémenter le nettoyage des courses et l'extraction de leur point de départ.
-3. Affecter les origines aux 16 zones cibles et construire la grille complète des créneaux de 30 minutes.
-4. Construire les variables sans fuite de données et effectuer les découpages chronologiques entraînement/validation/test.
-5. Entraîner les modèles de référence et les trois modèles de régression Spark ML.
-6. Ajouter la relecture Kafka, la persistance HDFS, l'inférence en streaming, Cassandra et les tableaux de bord.
-
+CasaMove n'est pas uniquement un modèle entraîné dans un notebook. Le projet vise une chaîne reproductible, distribuée et vérifiable, dans laquelle chaque donnée, transformation, rejet et prédiction possède une place clairement définie.
