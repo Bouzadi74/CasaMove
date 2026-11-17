@@ -33,6 +33,6 @@ This guidance applies to the entire repository.
 
 ## Before changing a decision
 
-- Read `docs/decisions.md` and the Step 0 validation document in `output/docx`.
+- Read the versioned decisions in `docs/decisions.md`. If available locally, also consult the Step 0 validation document in `output/docx`; `output/` is intentionally excluded from Git.
 - Record material scope, data, target, split, or architecture changes in `docs/decisions.md`.
 

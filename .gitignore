@@ -37,5 +37,5 @@ tmp/*
 !logs/.gitkeep
 
 # Generated academic artifacts
-output/pdf/
+/output/
 
