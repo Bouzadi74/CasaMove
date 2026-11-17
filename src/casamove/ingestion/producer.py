@@ -6,6 +6,7 @@ import json
 import os
 import time
 from datetime import UTC, datetime
+from itertools import islice
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -13,10 +14,13 @@ DEFAULT_SOURCE = Path("data/raw/porto/train.csv")
 DEFAULT_TOPIC = "casamove.raw.trips"
 
 
-def iter_trip_events(source: Path) -> Iterator[dict[str, Any]]:
+def iter_trip_events(
+    source: Path, start_row: int = 0, max_events: int | None = None
+) -> Iterator[dict[str, Any]]:
     """Read Porto trips lazily and emit a stable JSON-compatible event contract."""
     with source.open("r", encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream):
+        stop_row = None if max_events is None else start_row + max_events
+        for row in islice(csv.DictReader(stream), start_row, stop_row):
             timestamp = int(row["TIMESTAMP"])
             polyline = json.loads(row["POLYLINE"])
             yield {
@@ -46,6 +50,7 @@ def publish(
     topic: str,
     max_events: int | None,
     rate: float,
+    start_row: int = 0,
 ) -> int:
     from confluent_kafka import Producer
 
@@ -53,6 +58,8 @@ def publish(
         raise FileNotFoundError(f"Porto source file not found: {source}")
     if rate < 0:
         raise ValueError("rate must be greater than or equal to zero")
+    if start_row < 0 or (max_events is not None and max_events < 1):
+        raise ValueError("start_row must be nonnegative and max_events must be positive")
 
     producer = Producer(
         {
@@ -65,9 +72,7 @@ def publish(
     delay = 1.0 / rate if rate else 0.0
     published = 0
 
-    for event in iter_trip_events(source):
-        if max_events is not None and published >= max_events:
-            break
+    for event in iter_trip_events(source, start_row, max_events):
         payload = json.dumps(event, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         while True:
             try:
@@ -100,6 +105,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--topic", default=DEFAULT_TOPIC)
     parser.add_argument("--max-events", type=int, default=None)
+    parser.add_argument("--start-row", type=int, default=0, help="index CSV hors entête, base zéro")
     parser.add_argument(
         "--rate",
         type=float,
@@ -117,10 +123,10 @@ def main() -> None:
         topic=args.topic,
         max_events=args.max_events,
         rate=args.rate,
+        start_row=args.start_row,
     )
-    print(f"{count} événement(s) publié(s) dans {args.topic}")
+    print(f"{count} événement(s) confirmé(s) dans {args.topic}, lignes [{args.start_row}, {args.start_row + count})")
 
 
 if __name__ == "__main__":
     main()
-

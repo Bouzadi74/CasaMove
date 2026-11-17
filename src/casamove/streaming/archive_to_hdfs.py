@@ -238,6 +238,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="limite facultative pour les exécutions de développement",
     )
     parser.add_argument("--available-now", action="store_true", help="traiter les offsets disponibles puis quitter")
+    parser.add_argument("--strict-offsets", action="store_true", help="échouer si des offsets Kafka sont perdus")
     return parser
 
 
@@ -275,7 +276,7 @@ def run(args: argparse.Namespace) -> None:
         .option("kafka.bootstrap.servers", args.bootstrap_servers)
         .option("subscribe", args.topic)
         .option("startingOffsets", args.starting_offsets)
-        .option("failOnDataLoss", "false")
+        .option("failOnDataLoss", str(args.strict_offsets).lower())
     )
     if args.max_offsets_per_trigger is not None:
         kafka_reader = kafka_reader.option(

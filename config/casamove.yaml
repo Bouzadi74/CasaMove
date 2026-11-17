@@ -5,6 +5,8 @@ project:
   source_timezone: Europe/Lisbon
   display_timezone: Africa/Casablanca
   expected_zone_count: 16
+  demand_start_utc: "2013-07-01 00:00:00"
+  demand_end_utc: "2014-07-01 00:00:00"
 
 paths:
   data_root: data
@@ -28,6 +30,8 @@ streaming:
   prediction_topic: casamove.predictions
   trigger_interval: 30 seconds
   starting_offsets: earliest
+  archive_max_offsets_per_trigger: 50000
+  lab_bootstrap_servers: kafka:19092
 
 hdfs:
   default_fs: hdfs://namenode:9000
@@ -37,6 +41,8 @@ hdfs:
   silver_trips: hdfs://namenode:9000/casamove/silver/trips
   silver_rejections: hdfs://namenode:9000/casamove/silver/rejections
   gold_kpis: hdfs://namenode:9000/casamove/gold/kpis
+  gold_demand: hdfs://namenode:9000/casamove/gold/demand
+  ml_features: hdfs://namenode:9000/casamove/features/demand
 
 spatial_mapping:
   # Cadre académique explicite; les trajets restent ceux de Porto.
@@ -53,4 +59,3 @@ ml:
   test_months: 2
   random_seed: 42
   metrics: [rmse, mae]
-

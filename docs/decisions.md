@@ -26,3 +26,8 @@ Add dated entries below whenever an approved decision changes.
 - Un point Porto hors du rectangle, invalide ou non affecté après projection est rejeté avec une raison distincte; aucun arrondissement n'est attribué arbitrairement.
 - Les lots Bronze sont écrits sous `batch_id=<id>` en mode remplacement afin qu'une réexécution du même micro-lot ne multiplie pas les fichiers. Silver déduplique aussi `TRIP_ID` car le producteur peut rejouer les mêmes courses.
 
+## Semaines 3 et 4
+
+- La grille couvre juillet 2013 à juin 2014 en pas constants de 30 minutes UTC. Les variables calendaires sont calculées dans le fuseau de la source Porto.
+- Les bornes du split convenu s’appliquent à l’horodatage de la cible. Un créneau courant de mars dont la cible tombe en avril relève de la validation.
+- Les attributs HCP/RGPH 2024 sont des descripteurs statiques de la transposition académique. Les variables météo sont exclues à ce stade.
