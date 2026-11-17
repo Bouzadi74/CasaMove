@@ -27,6 +27,20 @@ streaming:
   raw_topic: casamove.raw.trips
   prediction_topic: casamove.predictions
   trigger_interval: 30 seconds
+  starting_offsets: earliest
+
+hdfs:
+  default_fs: hdfs://namenode:9000
+  bronze_trips: hdfs://namenode:9000/casamove/bronze/trips
+  rejected_json: hdfs://namenode:9000/casamove/bronze/rejected-json
+  bronze_checkpoint: hdfs://namenode:9000/casamove/checkpoints/bronze-archive
+  silver_trips: hdfs://namenode:9000/casamove/silver/trips
+  silver_rejections: hdfs://namenode:9000/casamove/silver/rejections
+  gold_kpis: hdfs://namenode:9000/casamove/gold/kpis
+
+spatial_mapping:
+  # Cadre académique explicite; les trajets restent ceux de Porto.
+  porto_bbox: [-8.75, 41.05, -8.45, 41.25]
 
 serving:
   cassandra_host: localhost

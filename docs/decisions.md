@@ -20,3 +20,9 @@ Add dated entries below whenever an approved decision changes.
 - Hadoop/HDFS 3.5.0 utilise un NameNode, deux DataNodes et une réplication de 2.
 - Le producteur rejoue le CSV de façon paresseuse et contrôlable, sans charger les 1,94 Go en mémoire.
 
+## 16 novembre 2026 - Transposition spatiale de la semaine 2
+
+- Pour le scénario académique, une transformation affine projette le rectangle Porto défini dans `config/casamove.yaml` sur l'emprise des 16 polygones Casablanca. La méthode est déterministe, documentée et ne prétend pas reconstruire des trajets réellement observés à Casablanca.
+- Un point Porto hors du rectangle, invalide ou non affecté après projection est rejeté avec une raison distincte; aucun arrondissement n'est attribué arbitrairement.
+- Les lots Bronze sont écrits sous `batch_id=<id>` en mode remplacement afin qu'une réexécution du même micro-lot ne multiplie pas les fichiers. Silver déduplique aussi `TRIP_ID` car le producteur peut rejouer les mêmes courses.
+

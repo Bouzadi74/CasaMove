@@ -1,2 +1,2 @@
-"""Spark Structured Streaming inference jobs."""
+"""Spark Structured Streaming archival and inference jobs."""
 
