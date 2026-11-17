@@ -36,3 +36,9 @@ This guidance applies to the entire repository.
 - Read the versioned decisions in `docs/decisions.md`. If available locally, also consult the Step 0 validation document in `output/docx`; `output/` is intentionally excluded from Git.
 - Record material scope, data, target, split, or architecture changes in `docs/decisions.md`.
 
+## Relais des semaines 3 et 4
+
+- Silver réutilise le producteur, l’archive Bronze et la projection académique. Les options de plage CSV et le comportement de reprise sont décrits dans `docs/semaine-3-4.md`.
+- Gold et la table ML sont construits par `scripts/week3-run.ps1 -Stage Grid` et `-Stage Features`. Utiliser `scripts/week3-verify.ps1 -Section All` et `python -m pytest -q tests`.
+- Les sources brutes et le moteur Docker de laboratoire sont nécessaires pour valider le volume complet. À ce stade, les sorties HDFS réelles et les quatre captures restent à produire.
+- Mesbah Saad reprend le contrat de `docs/data-contract.md` après contrôle du superviseur.

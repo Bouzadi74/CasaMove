@@ -10,7 +10,7 @@ from casamove.batch.spatial import load_zones, map_origin
 from casamove.config import load_config
 
 
-def classify_trips(bronze, source_bbox, zones, target_bbox):
+def classify_trips(bronze, source_bbox, zones, target_bbox, slot_minutes=30):
     from pyspark.sql import functions as F
     from pyspark.sql import types as T
     from pyspark.sql.window import Window
@@ -48,10 +48,11 @@ def classify_trips(bronze, source_bbox, zones, target_bbox):
         .when(F.size("polyline") < 2, "short_polyline")
         .when(F.col("mapped.error").isNotNull(), F.col("mapped.error"))
     )
+    slot_seconds = slot_minutes * 60
     return classified.withColumn("rejection_reason", reason).withColumn(
         "slot_start",
         F.from_unixtime(
-            F.floor(F.col("event_timestamp") / F.lit(1800)) * F.lit(1800)
+            F.floor(F.col("event_timestamp") / slot_seconds) * slot_seconds
         ).cast("timestamp"),
     )
 
@@ -64,14 +65,18 @@ def run(config_path: str | None = None) -> dict:
     hdfs = config["hdfs"]
     project_root = Path(config_path or "config/casamove.yaml").resolve().parent.parent
     boundaries = project_root / config["sources"]["arrondissement_boundaries"]
-    zones, target_bbox = load_zones(boundaries)
+    zones, target_bbox = load_zones(
+        boundaries, expected_count=config["project"]["expected_zone_count"]
+    )
     source_bbox = tuple(config["spatial_mapping"]["porto_bbox"])
     spark = SparkSession.builder.appName("casamove-prepare-silver").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     spark.conf.set("spark.sql.session.timeZone", "UTC")
     try:
         bronze = spark.read.parquet(hdfs["bronze_trips"])
-        classified = classify_trips(bronze, source_bbox, zones, target_bbox).cache()
+        classified = classify_trips(
+            bronze, source_bbox, zones, target_bbox, config["project"]["slot_minutes"]
+        ).cache()
         counts = {row["rejection_reason"] or "accepted": row["count"] for row in
                   classified.groupBy("rejection_reason").count().collect()}
         total = sum(counts.values())

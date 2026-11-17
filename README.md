@@ -162,3 +162,9 @@ Les consignes de placement des fichiers sont détaillées dans [`data/README.md`
 ## Principe directeur
 
 CasaMove n'est pas uniquement un modèle entraîné dans un notebook. Le projet vise une chaîne reproductible, distribuée et vérifiable, dans laquelle chaque donnée, transformation, rejet et prédiction possède une place clairement définie.
+## Semaines 3 et 4
+
+Le [guide d’exécution](docs/semaine-3-4.md) décrit l’ingestion Porto complète,
+la grille de 30 minutes et les vérifications Spark. Le
+[contrat des données](docs/data-contract.md) fixe le schéma Parquet et les
+bornes chronologiques pour les modèles.

@@ -35,18 +35,21 @@ def _in_polygon(x: float, y: float, rings: list[list[list[float]]]) -> bool:
     )
 
 
-def load_zones(path: str | Path) -> tuple[list[dict[str, Any]], tuple[float, ...]]:
+def load_zones(path: str | Path, expected_count: int = 16) -> tuple[list[dict[str, Any]], tuple[float, ...]]:
     with Path(path).open(encoding="utf-8") as stream:
         features = json.load(stream)["features"]
     zones = []
     coordinates = []
     for feature in features:
         polygons = _rings(feature["geometry"])
-        zones.append({"code": feature["properties"]["code"], "polygons": polygons})
+        code = str(feature["properties"]["code"]).strip()
+        if not code:
+            raise ValueError("Empty Casablanca zone code")
+        zones.append({"code": code, "polygons": polygons})
         for polygon in polygons:
             coordinates.extend(polygon[0])
-    if len(zones) != 16 or len({zone["code"] for zone in zones}) != 16:
-        raise ValueError("Expected exactly 16 distinct Casablanca zones")
+    if len(zones) != expected_count or len({zone["code"] for zone in zones}) != expected_count:
+        raise ValueError(f"Expected exactly {expected_count} distinct Casablanca zones")
     return zones, (
         min(point[0] for point in coordinates),
         min(point[1] for point in coordinates),
