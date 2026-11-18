@@ -5,13 +5,16 @@ import csv
 import json
 import os
 import time
-from datetime import UTC, datetime
+from collections.abc import Iterator
+from datetime import datetime
+from datetime import timezone as _timezone
 from itertools import islice
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 DEFAULT_SOURCE = Path("data/raw/porto/train.csv")
 DEFAULT_TOPIC = "casamove.raw.trips"
+UTC = _timezone.utc  # noqa: UP017 - Keep the event module importable on Python 3.8.
 
 
 def iter_trip_events(

@@ -2,7 +2,13 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from casamove.batch.demand import build_features, build_grid, demand_settings, split_boundaries
+from casamove.batch.demand import (
+    build_features,
+    build_grid,
+    demand_settings,
+    load_static_values,
+    split_boundaries,
+)
 from casamove.config import load_config
 
 
@@ -29,6 +35,18 @@ def test_period_and_split_boundaries():
     assert (end - start).days == 365
     assert minutes == 30
     assert split_boundaries(config) == (datetime(2014, 4, 1), datetime(2014, 5, 1))
+
+
+def test_static_csv_maps_density_2024_to_ml_feature(tmp_path):
+    source = tmp_path / "arrondissements.csv"
+    source.write_text(
+        "code,commune_code,population_2024,households_2024,area_km2,density_2024\n"
+        "06.141.01.01,06.141.01.0,100,25,2.0,50.0\n",
+        encoding="utf-8",
+    )
+    assert load_static_values(source, {"06.141.01.01"}) == {
+        "06.141.01.01": (100.0, 25.0, 2.0, 50.0)
+    }
 
 
 def test_grid_has_zeros_keeps_month_boundary_and_excludes_end(spark):

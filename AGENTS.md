@@ -40,5 +40,5 @@ This guidance applies to the entire repository.
 
 - Silver réutilise le producteur, l’archive Bronze et la projection académique. Les options de plage CSV et le comportement de reprise sont décrits dans `docs/semaine-3-4.md`.
 - Gold et la table ML sont construits par `scripts/week3-run.ps1 -Stage Grid` et `-Stage Features`. Utiliser `scripts/week3-verify.ps1 -Section All` et `python -m pytest -q tests`.
-- Les sources brutes et le moteur Docker de laboratoire sont nécessaires pour valider le volume complet. À ce stade, les sorties HDFS réelles et les quatre captures restent à produire.
+- Le 18 novembre 2026, le CSV complet a été traité sur le cluster : 1 712 680 messages Bronze (dont 2 010 essais précédents), 1 655 110 courses Silver uniques, 280 320 lignes Gold et 280 304 lignes features. `week3-verify.ps1 -Section All` et 17 tests en conteneur Spark ont réussi. Les quatre captures du compte rendu restent à joindre.
 - Mesbah Saad reprend le contrat de `docs/data-contract.md` après contrôle du superviseur.

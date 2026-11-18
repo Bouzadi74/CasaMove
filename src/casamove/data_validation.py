@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import UTC, datetime
+from datetime import datetime
+from datetime import timezone as _timezone
 from pathlib import Path
 from typing import Any
 
 from casamove.contracts import RAW_TRIP_COLUMNS
 
-
+UTC = _timezone.utc  # noqa: UP017 - Spark's Python 3.8 lacks datetime.UTC.
 CASABLANCA_COMMUNE_CODE = "06.141.01.0"
 
 

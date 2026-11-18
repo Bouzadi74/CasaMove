@@ -13,6 +13,12 @@ from casamove.config import load_config
 from casamove.data_validation import CASABLANCA_COMMUNE_CODE
 
 STATIC_FIELDS = ("population_2024", "households_2024", "area_km2", "density_per_km2")
+STATIC_SOURCE_FIELDS = {
+    "population_2024": "population_2024",
+    "households_2024": "households_2024",
+    "area_km2": "area_km2",
+    "density_per_km2": "density_2024",
+}
 
 
 def demand_settings(config):
@@ -77,16 +83,15 @@ def build_grid(spark, silver, codes, start, end, minutes):
     """)
 
 
-def read_static_attributes(spark, path, codes):
-    from pyspark.sql import functions as F
-
+def load_static_values(path, codes):
+    """Read the source CSV while preserving the stable ML feature names."""
     rows = {}
     with path.open(encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source)
         if not reader.fieldnames:
             raise ValueError("Missing arrondissement attribute CSV header")
         key = "zone_id" if "zone_id" in reader.fieldnames else "code"
-        required = {key, *STATIC_FIELDS}
+        required = {key, *STATIC_SOURCE_FIELDS.values()}
         if not required.issubset(reader.fieldnames):
             raise ValueError(f"Missing fields in {path}: {required - set(reader.fieldnames)}")
         for row in reader:
@@ -95,12 +100,19 @@ def read_static_attributes(spark, path, codes):
             code = row[key].strip()
             if code in rows or code not in codes:
                 raise ValueError(f"Duplicate or unknown arrondissement attribute code: {code!r}")
-            values = tuple(float(row[field]) for field in STATIC_FIELDS)
+            values = tuple(float(row[STATIC_SOURCE_FIELDS[field]]) for field in STATIC_FIELDS)
             if any(not math.isfinite(value) or value < 0 for value in values):
                 raise ValueError(f"Invalid arrondissement attributes for {code}")
             rows[code] = values
     if rows.keys() != codes:
         raise ValueError(f"Missing arrondissement attributes for {codes - rows.keys()}")
+    return rows
+
+
+def read_static_attributes(spark, path, codes):
+    from pyspark.sql import functions as F
+
+    rows = load_static_values(path, codes)
     records = [
         F.struct(F.lit(code).alias("zone_id"),
                  *(F.lit(value).alias(field) for field, value in zip(STATIC_FIELDS, values)))
@@ -110,7 +122,8 @@ def read_static_attributes(spark, path, codes):
 
 
 def build_features(grid, attributes, config):
-    from pyspark.sql import Window, functions as F
+    from pyspark.sql import Window
+    from pyspark.sql import functions as F
 
     project = config["project"]
     train_end, validation_end = split_boundaries(config)

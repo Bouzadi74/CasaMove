@@ -43,11 +43,19 @@ L’archive GitHub remise pour cette implémentation identifie le commit `80dbd8
 
 Le contrôle local du 17 novembre 2026 a exécuté 16 tests avec succès en 25,93 s, dont les tests Spark 3.5.1 sur des données synthétiques. Les scripts de lancement et de vérification ont également été analysés par PowerShell.
 
+### Vérification distribuée du 18 novembre 2026
+
+Le superviseur a exécuté `week3-run.ps1 -Stage Silver -FullDataset`, puis les étapes `Grid` et `Features` sur le cluster Docker. Le producteur a confirmé les 1 710 670 lignes du CSV Porto. Le topic contenait déjà 2 010 messages d'essais précédents : Bronze a donc archivé 1 712 680 messages au total. Silver a accepté 1 655 110 `TRIP_ID` distincts et rejeté 57 570 lignes : 2 091 doublons, 10 `MISSING_DATA`, 36 480 trajectoires courtes, 1 584 points hors de l'emprise Porto et 17 405 points sans zone. Les 16 arrondissements sont représentés.
+
+`week3-verify.ps1 -Section All` a renvoyé `passed` pour Silver, Grid et Features. Gold contient 280 320 lignes, soit 16 zones × 17 520 créneaux, dont 143 257 à demande nulle ; la somme des comptes est 1 655 110. La table ML contient 280 304 lignes : 210 416 `train`, 23 040 `validation` et 46 848 `test`. Les attributs statiques n'ont aucune valeur manquante. Le contrôle HDFS est `HEALTHY`, avec deux DataNodes et une réplication moyenne de 2,0 pour les features.
+
+Deux corrections ont été nécessaires pendant cette vérification : la source CSV nomme la densité `density_2024`, alors que la feature publiée reste `density_per_km2` ; et l'image Spark exécute Python 3.8, qui ne fournit pas `datetime.UTC`. La lecture du CSV et les imports ont été rendus compatibles sans modifier la cible ni la représentation académique. Après correction, les 17 tests ont réussi dans le conteneur Spark. PySpark est installé dans le `.venv` local, mais les tests Spark locaux sous Windows nécessitent toujours une installation Java ; leur résultat distribué fait foi ici.
+
 | Preuve du guide | État |
 |---|---|
-| 1 — Kafka, Bronze, Silver et HDFS | À mesurer sur le laboratoire avec les sources originales |
-| 2 — Grille, continuité, zéros et total | Invariants exercés sur des données de test, mesure HDFS à joindre |
-| 3 — Schéma, prochaines demandes et test anti-fuite | Test Spark sur données synthétiques, schéma et lignes HDFS à joindre |
-| 4 — Vérification globale et splits | Bornes vérifiées par test, exécution sur données originales et capture à joindre |
+| 1 — Kafka, Bronze, Silver et HDFS | Mesuré sur le CSV complet ; capture à joindre |
+| 2 — Grille, continuité, zéros et total | Vérificateur HDFS `passed` ; capture à joindre |
+| 3 — Schéma, prochaines demandes et test anti-fuite | Vérificateur HDFS et tests Spark `passed` ; capture à joindre |
+| 4 — Vérification globale et splits | Vérificateur global `passed` ; capture à joindre |
 
-Pour terminer le relais, consigner les sorties réelles des quatre vérifications, la durée, les écarts éventuels, le hash appliqué sur le dépôt d’équipe et la décision du superviseur. Mesbah démarre les baselines et modèles après ce contrôle.
+Pour terminer le compte rendu, insérer les quatre captures réelles et la décision du superviseur. Mesbah peut commencer les baselines et modèles après intégration des correctifs et contrôle du commit correspondant.
