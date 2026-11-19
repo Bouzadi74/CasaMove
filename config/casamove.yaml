@@ -59,3 +59,4 @@ ml:
   test_months: 2
   random_seed: 42
   metrics: [rmse, mae]
+  min_zone_test_rows: 48

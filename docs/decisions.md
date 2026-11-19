@@ -31,3 +31,8 @@ Add dated entries below whenever an approved decision changes.
 - La grille couvre juillet 2013 à juin 2014 en pas constants de 30 minutes UTC. Les variables calendaires sont calculées dans le fuseau de la source Porto.
 - Les bornes du split convenu s’appliquent à l’horodatage de la cible. Un créneau courant de mars dont la cible tombe en avril relève de la validation.
 - Les attributs HCP/RGPH 2024 sont des descripteurs statiques de la transposition académique. Les variables météo sont exclues à ce stade.
+
+## Semaine 5
+
+- Les références et les modèles utilisent le même découpage sur l’instant de la cible. La moyenne historique et son repli sont ajustés sur les seules cibles d’entraînement. La référence hebdomadaire utilise l’observation disponible sept jours avant la cible.
+- Les prédictions négatives sont conservées dans les scores et comptées séparément. Le test conserve toutes les zones et signale les effectifs inférieurs à 48 créneaux.

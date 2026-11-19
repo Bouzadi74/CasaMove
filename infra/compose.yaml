@@ -111,6 +111,8 @@ services:
       - "8080:8080"
     volumes:
       - ../:/opt/casamove:ro
+      - ../models:/opt/casamove/models
+      - ../models:/opt/casamove/models
       - ./hadoop/core-site.xml:/opt/spark/conf/core-site.xml:ro
       - ./hadoop/hdfs-site.xml:/opt/spark/conf/hdfs-site.xml:ro
     networks: [casamove]
@@ -136,6 +138,7 @@ services:
       - "8081:8081"
     volumes:
       - ../:/opt/casamove:ro
+      - ../models:/opt/casamove/models
       - ./hadoop/core-site.xml:/opt/spark/conf/core-site.xml:ro
       - ./hadoop/hdfs-site.xml:/opt/spark/conf/hdfs-site.xml:ro
     networks: [casamove]
@@ -161,6 +164,7 @@ services:
       - "8082:8082"
     volumes:
       - ../:/opt/casamove:ro
+      - ../models:/opt/casamove/models
       - ./hadoop/core-site.xml:/opt/spark/conf/core-site.xml:ro
       - ./hadoop/hdfs-site.xml:/opt/spark/conf/hdfs-site.xml:ro
     networks: [casamove]
@@ -203,4 +207,3 @@ volumes:
   namenode-data:
   datanode-1-data:
   datanode-2-data:
-

@@ -42,3 +42,11 @@ This guidance applies to the entire repository.
 - Gold et la table ML sont construits par `scripts/week3-run.ps1 -Stage Grid` et `-Stage Features`. Utiliser `scripts/week3-verify.ps1 -Section All` et `python -m pytest -q tests`.
 - Le 18 novembre 2026, le CSV complet a été traité sur le cluster : 1 712 680 messages Bronze (dont 2 010 essais précédents), 1 655 110 courses Silver uniques, 280 320 lignes Gold et 280 304 lignes features. `week3-verify.ps1 -Section All` et 17 tests en conteneur Spark ont réussi. Les quatre captures du compte rendu restent à joindre.
 - Mesbah Saad reprend le contrat de `docs/data-contract.md` après contrôle du superviseur.
+
+## Relais de la semaine 5
+
+- Le contrat d’inférence et les commandes sont décrits dans `docs/modelisation.md`. Exécuter `scripts/ml-run.ps1` pour les sections `Baselines`, `Models`, puis `Evaluation`. Lancer `scripts/ml-verify.ps1 -Section All` avant le relais.
+- Pour reconstruire localement les tables des semaines 3 et 4, voir les liens, le filtrage Casablanca et les empreintes dans `data/README.md`.
+- Après reprise du checkpoint Bronze, les vérifications Silver, Gold et Features ont réussi sur l’intégralité de Porto. Le rapport de modélisation décrit la récupération locale et les effectifs.
+
+- La vérification ML complète et les 18 tests Spark réussissent. Le PipelineModel GBT retenu se recharge depuis `models/2ec889b70d774442aae33856d50e074e/gbt` sous Spark 3.5.1. Le relais vers Nasr Eddine Guellaf attend le contrôle du superviseur.

@@ -85,3 +85,30 @@ def test_future_counts_cannot_change_prior_features_and_label_controls_split(spa
     assert [{k: v for k, v in row.asDict().items() if k != label} for row in before] == [
         {k: v for k, v in row.asDict().items() if k != label} for row in after
     ]
+
+def test_baseline_fallback_uses_only_train_and_weekly_history_uses_target_time(spark):
+    from casamove.ml.forecast import baseline_predictions
+
+    history = spark.sql("""
+        SELECT * FROM VALUES
+            ('a', TIMESTAMP '2014-03-10 12:30:00', 2L),
+            ('a', TIMESTAMP '2014-03-11 12:30:00', 6L)
+        AS history(zone_id, target_slot_start, label)
+    """)
+    rows = spark.sql("""
+        SELECT * FROM VALUES
+            ('a', TIMESTAMP '2014-04-07 12:30:00', 500L),
+            ('a', TIMESTAMP '2014-04-07 13:00:00', 900L),
+            ('b', TIMESTAMP '2014-04-07 12:30:00', 600L)
+        AS evaluation(zone_id, target_slot_start, label)
+    """)
+    grid = spark.sql("""
+        SELECT * FROM VALUES
+            ('a', TIMESTAMP '2014-03-31 12:30:00', 0L),
+            ('a', TIMESTAMP '2014-03-31 12:00:00', 77L),
+            ('a', TIMESTAMP '2014-04-07 12:30:00', 500L)
+        AS gold(zone_id, slot_start, demand)
+    """)
+    predictions = baseline_predictions(history, rows, grid, "label", 30, "UTC")
+    assert [(row.historical, row.weekly) for row in
+            predictions.orderBy("zone_id", "target_slot_start").collect()] == [(4, 0), (4, 4), (4, 4)]
