@@ -23,6 +23,32 @@ Les trois pipelines Spark ajustent uniquement sur train l’indexation et l’en
 
 Le fichier `models/selection.json` indique la génération active (`run_id`). Le répertoire `models/<run_id>/` contient les trois pipelines rechargeables et le résultat gelé `test-results.json`. Le rapport de test est lu par le vérificateur. Les sorties restent locales.
 
+## Publication batch dans Cassandra
+
+Après installation du bundle et chargement des tables Gold/Features dans HDFS,
+`.\scripts\ml-serve.ps1` publie par défaut les prédictions du split `test` :
+
+~~~powershell
+.\scripts\ml-serve.ps1
+~~~
+
+Le job charge le pipeline `chosen` de `models/selection.json`, vérifie le contrat
+d'entrée, exclut la cible observée des colonnes de prédiction et écrit uniquement
+`zone_id`, `target_slot_start`, `prediction` et les métadonnées du modèle. La clé
+Cassandra `(zone_id, target_slot_start)` rend les relances idempotentes. Les options
+`-Split train`, `-Split validation` et `-Split all` permettent de choisir un autre
+ensemble. Cette publication batch valide le contrat d'inférence; le calcul en flux
+des créneaux, retards et prédictions reste à implémenter.
+
+Pour contrôler le nombre de prédictions publiées pour le split `test` :
+
+~~~powershell
+docker compose -f .\infra\compose.yaml exec -T cassandra cqlsh -e `
+  "SELECT COUNT(*) FROM casamove.demand_predictions;"
+~~~
+
+Le bundle actuel contient 46 848 lignes de test.
+
 ## Contrat pour Nasr Eddine Guellaf
 
 Utiliser Spark 3.5.1 et charger le PipelineModel à l’emplacement `models/<run_id>/<chosen>`, d’après les champs de `models/selection.json`. Fournir les colonnes ci-dessous dans cet ordre pour reproduire la projection du vérificateur. Les étapes Spark adressent les colonnes par leur nom.

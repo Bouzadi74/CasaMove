@@ -50,6 +50,7 @@ spatial_mapping:
 
 serving:
   cassandra_host: localhost
+  cassandra_port: 9042
   keyspace: casamove
   predictions_table: demand_predictions
 

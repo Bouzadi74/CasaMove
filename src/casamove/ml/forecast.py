@@ -14,6 +14,7 @@ from pyspark.sql import functions as F
 
 from casamove.batch.demand import demand_settings, reference_codes, split_boundaries
 from casamove.config import load_config
+from casamove.ml.contract import INFERENCE_TYPES
 
 HISTORY = ["lag_1", "lag_48", "lag_336", "mean_4"]
 NUMERIC = [
@@ -21,11 +22,6 @@ NUMERIC = [
     "population_2024", "households_2024", "area_km2", "density_per_km2",
 ]
 METHODS = ("linear", "random_forest", "gbt")
-INFERENCE_TYPES = dict(zip(
-    ["zone_id", "slot_start", *NUMERIC, *HISTORY],
-    ["string", "timestamp", "bigint", "int", "int", "bigint",
-     "double", "double", "double", "double", "bigint", "bigint", "bigint", "double"],
-))
 
 
 def baseline_predictions(train, rows, grid, label, minutes, timezone):
