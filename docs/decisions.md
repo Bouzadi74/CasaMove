@@ -36,3 +36,21 @@ Add dated entries below whenever an approved decision changes.
 
 - Les références et les modèles utilisent le même découpage sur l’instant de la cible. La moyenne historique et son repli sont ajustés sur les seules cibles d’entraînement. La référence hebdomadaire utilise l’observation disponible sept jours avant la cible.
 - Les prédictions négatives sont conservées dans les scores et comptées séparément. Le test conserve toutes les zones et signale les effectifs inférieurs à 48 créneaux.
+
+## 22 novembre 2026 — Inférence Kafka et reprise
+
+- Le temps des événements pilote la fermeture des créneaux. La frontière est le
+  maximum accepté moins 300 secondes, configurable. Les événements d'un créneau
+  déjà fermé sont rejetés et comptés; les prévisions publiées ne sont pas corrigées.
+- Les 16 zones reçoivent un compte, y compris zéro. Les 336 derniers créneaux
+  terminés sont conservés pour les variables retardées. Les variables d'inférence
+  sont calculées par le même code Spark que les variables d'entraînement.
+- Dans ce laboratoire à 16 zones, l'état des départs en attente est coordonné par
+  le driver, limité à 100 000 événements et à 5 000 entrées par micro-lot. Le calcul
+  des variables et l'application du modèle restent distribués sur Spark.
+- Chaque micro-lot sauvegarde atomiquement sur HDFS son état et ses prédictions
+  avant publication. Cassandra utilise des upserts; une reprise peut réécrire les
+  mêmes lignes. Il ne s'agit pas d'une transaction distribuée HDFS/Cassandra.
+- La table `demand_predictions_stream` distingue les prévisions en flux du test
+  batch historique. La démonstration utilise un topic, une table et un checkpoint
+  uniques, avec des fixtures synthétiques exclues de l'apprentissage.

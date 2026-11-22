@@ -37,8 +37,10 @@ d'entrée, exclut la cible observée des colonnes de prédiction et écrit uniqu
 `zone_id`, `target_slot_start`, `prediction` et les métadonnées du modèle. La clé
 Cassandra `(zone_id, target_slot_start)` rend les relances idempotentes. Les options
 `-Split train`, `-Split validation` et `-Split all` permettent de choisir un autre
-ensemble. Cette publication batch valide le contrat d'inférence; le calcul en flux
-des créneaux, retards et prédictions reste à implémenter.
+ensemble. Cette publication batch valide le contrat d'inférence. Le calcul en flux
+des créneaux, retards et prédictions est désormais disponible via
+`.\scripts\stream-run.ps1`; voir le [guide streaming et reprise](streaming.md).
+Les deux jobs partagent `build_inference_features` pour les retards et le calendrier.
 
 Pour contrôler le nombre de prédictions publiées pour le split `test` :
 

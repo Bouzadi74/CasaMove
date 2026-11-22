@@ -5,6 +5,7 @@ import pytest
 from casamove.batch.demand import (
     build_features,
     build_grid,
+    build_inference_features,
     demand_settings,
     load_static_values,
     split_boundaries,
@@ -112,3 +113,28 @@ def test_baseline_fallback_uses_only_train_and_weekly_history_uses_target_time(s
     predictions = baseline_predictions(history, rows, grid, "label", 30, "UTC")
     assert [(row.historical, row.weekly) for row in
             predictions.orderBy("zone_id", "target_slot_start").collect()] == [(4, 0), (4, 4), (4, 4)]
+
+
+def test_streaming_features_match_training_across_weekly_lags_and_dst(spark):
+    from pyspark.sql import functions as F
+
+    from casamove.ml.contract import INFERENCE_TYPES
+
+    config = load_config()
+    grid = spark.range(340).selectExpr(
+        "'a' AS zone_id",
+        "timestamp'2014-03-23 23:30:00' + id * interval 30 minutes AS slot_start",
+        "id AS demand",
+    )
+    attributes = spark.sql("""SELECT 'a' AS zone_id, 1D AS population_2024,
+        2D AS households_2024, 3D AS area_km2, 4D AS density_per_km2""")
+    train = build_features(grid, attributes, config).select(*INFERENCE_TYPES).collect()
+    live = build_inference_features(grid, attributes, config).select(*INFERENCE_TYPES).collect()
+    assert sorted(train) == sorted(live)[:-1]
+    latest = max(live)
+    assert latest.demand == 339 and latest.lag_336 == 3
+    assert latest.lag_48 == 291 and latest.lag_1 == 338 and latest.mean_4 == 337.5
+    changed_future = grid.withColumn("demand", F.when(F.col("demand") == 339, 9999)
+                                    .otherwise(F.col("demand")))
+    after = build_inference_features(changed_future, attributes, config).select(*INFERENCE_TYPES)
+    assert sorted(after.collect())[:-1] == sorted(live)[:-1]

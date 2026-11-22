@@ -121,14 +121,13 @@ def read_static_attributes(spark, path, codes):
     return spark.range(1).select(F.explode(F.array(*records)).alias("record")).select("record.*")
 
 
-def build_features(grid, attributes, config):
+def build_inference_features(grid, attributes, config):
+    """Compute causal features, including the newest completed slot without a label."""
     from pyspark.sql import Window
     from pyspark.sql import functions as F
 
     project = config["project"]
-    train_end, validation_end = split_boundaries(config)
     minutes = project["slot_minutes"]
-    label = project["target_column"]
     window = Window.partitionBy("zone_id").orderBy("slot_start")
     daily_slots = 24 * 60 // minutes
     local_time = F.from_utc_timestamp("slot_start", project["source_timezone"])
@@ -136,23 +135,36 @@ def build_features(grid, attributes, config):
     rolling = window.rowsBetween(-3, 0)
 
     return (
-        grid.withColumn(label, F.lead("demand").over(window))
-        .withColumn("lag_1", F.lag("demand", 1).over(window))
+        grid.withColumn("lag_1", F.lag("demand", 1).over(window))
         .withColumn("lag_48", F.lag("demand", daily_slots).over(window))
         .withColumn("lag_336", F.lag("demand", 7 * daily_slots).over(window))
         .withColumn("mean_4", F.when(F.count("demand").over(rolling) == 4, F.avg("demand").over(rolling)))
-        .where(F.col(label).isNotNull())
         .withColumn("calendar_month", F.month(local_time))
         .withColumn("calendar_day_of_week", F.dayofweek(local_time))
         .withColumn("calendar_slot", F.hour(local_time) * (60 // minutes) + F.floor(F.minute(local_time) / minutes))
         .withColumn("target_slot_start", target_slot)
+        .join(F.broadcast(attributes), "zone_id", "left")
+    )
+
+
+def build_features(grid, attributes, config):
+    from pyspark.sql import Window
+    from pyspark.sql import functions as F
+
+    label = config["project"]["target_column"]
+    train_end, validation_end = split_boundaries(config)
+    window = Window.partitionBy("zone_id").orderBy("slot_start")
+    labelled = grid.withColumn(label, F.lead("demand").over(window))
+    target_slot = F.col("target_slot_start")
+    return (
+        build_inference_features(labelled, attributes, config)
+        .where(F.col(label).isNotNull())
         .withColumn(
             "split",
             F.when(target_slot < F.lit(str(train_end)).cast("timestamp"), "train")
             .when(target_slot < F.lit(str(validation_end)).cast("timestamp"), "validation")
             .otherwise("test"),
         )
-        .join(F.broadcast(attributes), "zone_id", "left")
     )
 
 

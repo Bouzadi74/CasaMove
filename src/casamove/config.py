@@ -6,7 +6,6 @@ from typing import Any
 
 import yaml
 
-
 DEFAULT_CONFIG = Path("config/casamove.yaml")
 
 
@@ -20,7 +19,7 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
         config = yaml.safe_load(stream)
 
     if not isinstance(config, dict):
-        raise ValueError(f"CasaMove configuration must be a YAML mapping: {config_path}")
+        raise TypeError(f"CasaMove configuration must be a YAML mapping: {config_path}")
 
     data_root = os.getenv("CASAMOVE_DATA_ROOT")
     if data_root:

@@ -168,3 +168,11 @@ Le [guide d’exécution](docs/semaine-3-4.md) décrit l’ingestion Porto compl
 la grille de 30 minutes et les vérifications Spark. Le
 [contrat des données](docs/data-contract.md) fixe le schéma Parquet et les
 bornes chronologiques pour les modèles.
+
+## Streaming et reprise
+
+Après installation du modèle de Saad, lancer `./scripts/stream-run.ps1` pour
+l'inférence Kafka vers Cassandra. `./scripts/stream-demo.ps1` vérifie la reprise
+après une panne réelle du processus entre deux écritures Cassandra, avec des
+événements synthétiques isolés des données Porto. Les commandes, preuves et limites
+sont décrites dans le [guide streaming](docs/streaming.md).

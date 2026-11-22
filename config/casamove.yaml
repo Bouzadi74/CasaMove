@@ -32,6 +32,9 @@ streaming:
   starting_offsets: earliest
   archive_max_offsets_per_trigger: 50000
   lab_bootstrap_servers: kafka:19092
+  inference_max_offsets_per_trigger: 5000
+  allowed_lateness_seconds: 300
+  max_pending_events: 100000
 
 hdfs:
   default_fs: hdfs://namenode:9000
@@ -43,6 +46,7 @@ hdfs:
   gold_kpis: hdfs://namenode:9000/casamove/gold/kpis
   gold_demand: hdfs://namenode:9000/casamove/gold/demand
   ml_features: hdfs://namenode:9000/casamove/features/demand
+  inference_checkpoint: hdfs://namenode:9000/casamove/checkpoints/demand-inference
 
 spatial_mapping:
   # Cadre académique explicite; les trajets restent ceux de Porto.
@@ -53,6 +57,7 @@ serving:
   cassandra_port: 9042
   keyspace: casamove
   predictions_table: demand_predictions
+  streaming_predictions_table: demand_predictions_stream
 
 ml:
   train_months: 9

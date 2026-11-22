@@ -137,7 +137,6 @@ services:
     volumes:
       - ../:/opt/casamove:ro
       - ../models:/opt/casamove/models
-      - ../models:/opt/casamove/models
       - ./hadoop/core-site.xml:/opt/spark/conf/core-site.xml:ro
       - ./hadoop/hdfs-site.xml:/opt/spark/conf/hdfs-site.xml:ro
     networks: [casamove]
