@@ -72,8 +72,10 @@ L'horodatage est affiché en UTC. Les valeurs sont les sorties brutes du modèle
 
 Les données actuellement chargées viennent du test historique Porto projeté
 académiquement sur Casablanca. Il ne s'agit pas de courses observées à Casablanca
-ni d'un flux temps réel. Le mode « Dernier créneau disponible » affichera de futures
-prévisions en continu lorsqu'elles seront écrites dans Cassandra. Prometheus conserve
+ni d'un flux temps réel. Le mode « Dernier créneau disponible » lit actuellement
+la table batch `demand_predictions`. Le job Kafka écrit séparément dans
+`demand_predictions_stream` ; son affichage n'est pas encore raccordé au tableau
+de bord. Prometheus conserve
 les métriques techniques, mais le tableau de bord utilise les prévisions détaillées.
 
 Pour vérifier la source du tableau de bord :

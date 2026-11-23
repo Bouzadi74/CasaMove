@@ -1,4 +1,30 @@
-# Dernier avancement — 22 novembre 2026
+# Dernier avancement — 23 novembre 2026
+
+## Contrôle du superviseur — 23 novembre
+
+- Le commit d'inférence de Nasr `56f549e` a été intégré. Le tableau de bord Cassandra
+  a été poussé sur `main` dans le commit `6955bd8`, sans publier de données, modèles,
+  journaux ni archives locales.
+- Les **44 tests** passent dans le conteneur Spark. Ruff et `docker compose config`
+  passent également. La démonstration isolée de panne/reprise a été relancée avec
+  succès : 16 lignes partielles, 32 après reprise et 48 après de nouveaux événements,
+  pour 16 zones. Preuve locale ignorée par Git :
+  `logs/streaming-demo-9fefff8a51ae/report.json`.
+- Un essai isolé a publié les 10 000 premières lignes Porto dans
+  `casamove.review.20261123a`. Le job `-AvailableNow` a terminé trois micro-lots et
+  écrit **1 792 prévisions** pour les 16 zones dans
+  `casamove.stream_review_20261123a`. Les offsets des trois lots sont validés dans
+  `hdfs://namenode:9000/casamove/checkpoints/stream-review-20261123a`.
+- **392 événements sur 10 000** ont été rejetés comme tardifs, dont 389 dans le
+  deuxième lot. Le CSV Porto n'est pas strictement chronologique. Le taux de rejet
+  doit être maîtrisé et documenté avant un rejeu complet du flux.
+- Le tableau de bord Grafana lit encore la table batch `demand_predictions`, tandis
+  que l'inférence Kafka publie dans `demand_predictions_stream`. Le raccordement
+  de la visualisation au flux et la démonstration finale restent à terminer.
+
+La tolérance de cinq minutes retarde la publication après le début du créneau cible ;
+ce décalage doit être expliqué ou résolu pour présenter le résultat comme une
+prévision disponible au début de chaque fenêtre de 30 minutes.
 
 ## Inférence Kafka et reprise terminées
 

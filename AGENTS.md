@@ -49,7 +49,13 @@ This guidance applies to the entire repository.
 - Pour reconstruire localement les tables des semaines 3 et 4, voir les liens, le filtrage Casablanca et les empreintes dans `data/README.md`.
 - Après reprise du checkpoint Bronze, les vérifications Silver, Gold et Features ont réussi sur l’intégralité de Porto. Le rapport de modélisation décrit la récupération locale et les effectifs.
 
-- La vérification ML complète et les 18 tests Spark réussissent. Le PipelineModel GBT retenu se recharge depuis `models/2ec889b70d774442aae33856d50e074e/gbt` sous Spark 3.5.1. Le relais vers Nasr Eddine Guellaf attend le contrôle du superviseur.
+- La vérification ML complète et les 18 tests Spark réussissent. Le PipelineModel GBT retenu se recharge depuis `models/2ec889b70d774442aae33856d50e074e/gbt` sous Spark 3.5.1.
+
+## Relais de la semaine 6
+
+- L'inférence Kafka de Nasr est décrite dans `docs/streaming.md`. Le contrôle du 23 novembre 2026 a confirmé 44 tests dans Spark et une démonstration de panne/reprise : 16 lignes partielles, 32 après reprise, puis 48 sur 16 zones.
+- Un essai isolé de 10 000 événements Porto a produit 1 792 prévisions dans `casamove.stream_review_20261123a` ; 392 événements ont été rejetés comme tardifs. Le CSV Porto n'est pas monotone : mesurer et traiter ce taux avant le rejeu complet.
+- Le tableau de bord actuel lit `demand_predictions` (batch historique) ; le flux écrit dans `demand_predictions_stream`. Leur raccordement reste à faire.
 
 ## Visualisation Cassandra
 
