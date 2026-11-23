@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  - job_name: casamove_predictions
+    static_configs:
+      - targets: ["prediction-exporter:8000"]

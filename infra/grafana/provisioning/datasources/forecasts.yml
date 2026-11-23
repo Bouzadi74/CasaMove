@@ -1,0 +1,9 @@
+apiVersion: 1
+
+datasources:
+  - name: CasaMove forecasts
+    uid: casamove-forecasts
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    isDefault: false
+    editable: false

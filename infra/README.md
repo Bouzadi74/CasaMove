@@ -46,3 +46,40 @@ Pour arrêter les services sans supprimer les volumes :
 docker compose -f infra/compose.yaml down
 ```
 
+# Tableau de bord des prédictions
+
+Depuis la racine du dépôt, après la publication batch des prédictions :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dashboard-up.ps1
+```
+
+Ouvrir <http://localhost:3000/d/casamove-predictions>. La connexion locale utilise
+`admin` et le mot de passe `admin` par défaut ; définir `GRAFANA_ADMIN_PASSWORD`
+avant le premier démarrage pour choisir un autre mot de passe. Les volumes Grafana
+et Prometheus conservent leur état entre les démarrages.
+
+L'API en lecture seule de l'exporteur lit les prévisions Cassandra. Grafana présente
+le classement des 16 arrondissements pour **un même créneau cible de 30 minutes** et
+une courbe pour l'arrondissement sélectionné. La vue initiale montre la dernière
+semaine du test batch historique. Choisir « Dernier créneau disponible »
+pour suivre les nouvelles lignes Cassandra, ou « Historique » puis une plage de dates
+pour explorer le test batch. En mode historique, la borne finale sélectionne le
+créneau du classement ; la plage complète définit la courbe (31 jours au maximum).
+Quand de nouveaux créneaux sont publiés, régler aussi la plage temporelle sur leurs
+dates pour les voir sur la courbe.
+L'horodatage est affiché en UTC. Les valeurs sont les sorties brutes du modèle.
+
+Les données actuellement chargées viennent du test historique Porto projeté
+académiquement sur Casablanca. Il ne s'agit pas de courses observées à Casablanca
+ni d'un flux temps réel. Le mode « Dernier créneau disponible » affichera de futures
+prévisions en continu lorsqu'elles seront écrites dans Cassandra. Prometheus conserve
+les métriques techniques, mais le tableau de bord utilise les prévisions détaillées.
+
+Pour vérifier la source du tableau de bord :
+
+```powershell
+docker compose -f .\infra\compose.yaml exec -T prometheus `
+  wget -qO- 'http://prediction-exporter:8000/api/forecasts?mode=latest'
+```
+

@@ -37,6 +37,10 @@ Add dated entries below whenever an approved decision changes.
 - Les références et les modèles utilisent le même découpage sur l’instant de la cible. La moyenne historique et son repli sont ajustés sur les seules cibles d’entraînement. La référence hebdomadaire utilise l’observation disponible sept jours avant la cible.
 - Les prédictions négatives sont conservées dans les scores et comptées séparément. Le test conserve toutes les zones et signale les effectifs inférieurs à 48 créneaux.
 
+## 21 novembre 2026 - Visualisation Cassandra
+
+- Grafana affiche directement les prévisions Cassandra via une API JSON en lecture seule et le greffon Infinity : classement des 16 zones pour un créneau cible commun et historique d'une zone. La vue signale explicitement la projection académique Porto vers Casablanca. Le tableau de bord lit actuellement la table batch `demand_predictions` ; la table de flux distincte n'y est pas encore raccordée.
+
 ## 22 novembre 2026 — Inférence Kafka et reprise
 
 - Le temps des événements pilote la fermeture des créneaux. La frontière est le

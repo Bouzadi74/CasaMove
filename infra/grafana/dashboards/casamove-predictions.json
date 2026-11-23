@@ -1,0 +1,191 @@
+{
+  "uid": "casamove-predictions",
+  "title": "CasaMove | Demande prévue à 30 minutes",
+  "description": "Prévisions de départs de taxi par arrondissement et par créneau cible de 30 minutes. Démonstration académique fondée sur des trajets Porto projetés spatialement sur Casablanca, sans observation de trajets à Casablanca.",
+  "schemaVersion": 40,
+  "version": 2,
+  "refresh": "1m",
+  "timezone": "utc",
+  "time": {
+    "from": "2014-06-24T00:00:00Z",
+    "to": "2014-06-30T23:30:00Z"
+  },
+  "tags": [
+    "CasaMove",
+    "prévision",
+    "projection académique"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "mode",
+        "label": "Vue",
+        "type": "custom",
+        "query": "Historique : historical,Dernier créneau disponible : latest",
+        "current": {
+          "text": "Historique",
+          "value": "historical"
+        },
+        "options": [],
+        "includeAll": false,
+        "multi": false
+      },
+      {
+        "name": "zone",
+        "label": "Arrondissement (courbe)",
+        "type": "custom",
+        "query": "06.141.01.01,06.141.01.03,06.141.01.07,06.141.01.11,06.141.01.13,06.141.01.21,06.141.01.23,06.141.01.25,06.141.01.31,06.141.01.41,06.141.01.51,06.141.01.53,06.141.01.61,06.141.01.63,06.141.01.71,06.141.01.73",
+        "current": {
+          "text": "06.141.01.01",
+          "value": "06.141.01.01"
+        },
+        "options": [],
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Lecture des prévisions",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "### Combien de départs de taxi sont prévus pour chaque arrondissement ?\nLe classement montre les **16 arrondissements pour un même créneau cible de 30 minutes**. La courbe détaille l'arrondissement choisi. En mode **Historique**, la fin de la plage temporelle choisit le créneau du classement et la plage entière détermine la courbe. En mode **Dernier créneau disponible**, le classement suit les nouvelles prévisions stockées dans Cassandra ; ajustez aussi la plage temporelle pour voir ces nouveaux créneaux sur la courbe.\n\n**Scénario académique :** les courses sources proviennent de Porto et leurs origines sont projetées sur Casablanca. Aucune course n'a été observée à Casablanca. Les valeurs actuellement chargées sont des prévisions issues du test batch historique, et non un flux temps réel."
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Demande prévue par arrondissement pour le créneau cible (courses / 30 min)",
+      "description": "Valeurs brutes du modèle, triées par ordre décroissant. Le créneau cible est identique pour toutes les zones; l'heure affichée est en UTC.",
+      "gridPos": {
+        "h": 16,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "casamove-forecasts"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "http://prediction-exporter:8000/api/forecasts?mode=${mode}&to=${__to}",
+          "parser": "backend",
+          "root_selector": "$",
+          "columns": [
+            {
+              "selector": "zone_id",
+              "text": "Arrondissement",
+              "type": "string"
+            },
+            {
+              "selector": "prediction",
+              "text": "Courses prévues",
+              "type": "number"
+            },
+            {
+              "selector": "target_slot_start",
+              "text": "Créneau cible UTC",
+              "type": "string"
+            },
+            {
+              "selector": "model_name",
+              "text": "Modèle",
+              "type": "string"
+            }
+          ],
+          "format": "table",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Courses prévues",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Évolution des prévisions — arrondissement ${zone}",
+      "description": "Prévisions du nombre de départs par créneau cible de 30 minutes. En mode dernier créneau, affiche les sept derniers jours disponibles; en mode historique, la plage du sélecteur temporel.",
+      "gridPos": {
+        "h": 16,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "casamove-forecasts"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "http://prediction-exporter:8000/api/history?zone_id=${zone}&mode=${mode}&from=${__from}&to=${__to}",
+          "parser": "backend",
+          "root_selector": "$",
+          "columns": [
+            {
+              "selector": "target_slot_start",
+              "text": "Time",
+              "type": "timestamp"
+            },
+            {
+              "selector": "prediction",
+              "text": "Courses prévues",
+              "type": "number"
+            }
+          ],
+          "format": "timeseries",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    }
+  ]
+}

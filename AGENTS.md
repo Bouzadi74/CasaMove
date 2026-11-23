@@ -50,3 +50,7 @@ This guidance applies to the entire repository.
 - Après reprise du checkpoint Bronze, les vérifications Silver, Gold et Features ont réussi sur l’intégralité de Porto. Le rapport de modélisation décrit la récupération locale et les effectifs.
 
 - La vérification ML complète et les 18 tests Spark réussissent. Le PipelineModel GBT retenu se recharge depuis `models/2ec889b70d774442aae33856d50e074e/gbt` sous Spark 3.5.1. Le relais vers Nasr Eddine Guellaf attend le contrôle du superviseur.
+
+## Visualisation Cassandra
+
+- `scripts/dashboard-up.ps1` démarre l'API Cassandra en lecture seule, Prometheus et Grafana. Le tableau de bord provisionné dans `infra/grafana` classe les 16 prévisions d'un même créneau et affiche l'historique d'une zone. Il propose le dernier créneau disponible et une plage historique. Les données chargées restent le test batch Porto projeté ; voir `infra/README.md`.
