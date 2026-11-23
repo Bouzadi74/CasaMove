@@ -58,3 +58,16 @@ Add dated entries below whenever an approved decision changes.
 - La table `demand_predictions_stream` distingue les prévisions en flux du test
   batch historique. La démonstration utilise un topic, une table et un checkpoint
   uniques, avec des fixtures synthétiques exclues de l'apprentissage.
+
+## 23 novembre 2026 — Rejeu historique et visualisation
+
+- Le rejeu académique du CSV Porto peut trier les événements par `TIMESTAMP` sans
+  modifier le fichier source. Une partition Kafka unique conserve cet ordre dans
+  le flux d'inférence et limite les rejets tardifs dus au désordre du CSV. Le rejeu
+  trié utilise des ressources Kafka/HDFS/Cassandra distinctes du rejeu initial.
+- Grafana peut sélectionner la table batch historique ou la table de prévisions
+  issue du rejeu Kafka. Le choix est limité aux deux tables configurées ; l'API
+  n'accepte pas de nom de table libre.
+- La cible `demand_next_30min`, le modèle retenu et la tolérance de 300 secondes
+  ne changent pas. Le rejeu accéléré ne prouve pas une disponibilité avant le
+  début du créneau cible en temps réel.

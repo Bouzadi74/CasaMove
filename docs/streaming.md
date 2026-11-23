@@ -32,6 +32,32 @@ Publier les événements Porto depuis un autre terminal avec le producteur exist
 (`docs/semaine-3-4.md`). Le job attend une progression approximativement
 chronologique de l'heure des départs. Un rejeu CSV désordonné au-delà de la tolérance
 produit des rejets tardifs; les taux de rejet doivent être contrôlés dans les logs.
+Pour rejouer le CSV historique sans perdre des courses à cause de son ordre initial,
+utiliser `--ordered-replay` sur un **nouveau topic**, puis un **nouveau checkpoint**.
+Le producteur trie par `TIMESTAMP` avec des fichiers temporaires et publie tous les
+événements dans la partition 0. L'ordre est conservé entre micro-lots ; une égalité
+d'horodatage conserve l'ordre des lignes du CSV. Prévoir de l'espace temporaire
+local d'environ la taille des événements JSON sérialisés. Ce mode commence à
+publier après la préparation du tri complet ou de l'extrait `--max-events`.
+
+```powershell
+# Depuis la racine, terminal 1 : construire le producteur et publier un extrait.
+docker compose -f infra/compose.yaml build producer
+docker compose -f infra/compose.yaml --profile tools run --rm producer `
+  --ordered-replay --topic casamove.ordered.sample --max-events 10000 --rate 0
+
+# Terminal 2 : nouveau checkpoint et table d'essai, sans toucher au flux normal.
+.\scripts\stream-run.ps1 -AvailableNow -Topic casamove.ordered.sample `
+  -Checkpoint hdfs://namenode:9000/casamove/checkpoints/ordered-sample-v1 `
+  -Table ordered_sample_v1
+```
+
+Pour le CSV entier, retirer `--max-events` et choisir un autre topic, un autre
+checkpoint et une autre table. Garder ces trois noms identiques lors d'une reprise.
+Ne pas mélanger le topic désordonné existant avec le topic trié. Un rejeu accéléré
+de trajets historiques ne garantit pas que les prévisions sont livrées avant le
+début de leur créneau cible en temps réel : la fermeture attend encore la progression
+des événements et la tolérance configurée de cinq minutes.
 `-Topic`, `-Checkpoint`, `-Table` et `-StartUtc` permettent d'isoler un autre rejeu.
 Le début doit être aligné sur 30 minutes UTC et antérieur aux événements à traiter.
 Par défaut, il vaut le début de la période configurée, le 1er juillet 2013 à 00:00 UTC.

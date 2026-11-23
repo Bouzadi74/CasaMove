@@ -9,6 +9,7 @@ from casamove.serving.metrics_exporter import (
     collect_metrics,
     forecast_rows,
     history_rows,
+    prediction_table,
     target_time,
 )
 
@@ -90,3 +91,12 @@ def test_zone_history_and_range_limit():
 
 def test_target_time_requires_epoch_milliseconds():
     assert target_time("1404172020000", 30) == datetime(2014, 6, 30, 23, 30, tzinfo=timezone.utc)
+
+
+def test_dashboard_source_selects_only_configured_tables():
+    serving = {"predictions_table": "demand_predictions",
+               "streaming_predictions_table": "demand_predictions_stream"}
+    assert prediction_table(serving, None) == "demand_predictions"
+    assert prediction_table(serving, "stream") == "demand_predictions_stream"
+    with pytest.raises(ValueError, match="source must be"):
+        prediction_table(serving, "arbitrary_table")

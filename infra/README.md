@@ -70,18 +70,21 @@ Quand de nouveaux créneaux sont publiés, régler aussi la plage temporelle sur
 dates pour les voir sur la courbe.
 L'horodatage est affiché en UTC. Les valeurs sont les sorties brutes du modèle.
 
-Les données actuellement chargées viennent du test historique Porto projeté
-académiquement sur Casablanca. Il ne s'agit pas de courses observées à Casablanca
-ni d'un flux temps réel. Le mode « Dernier créneau disponible » lit actuellement
-la table batch `demand_predictions`. Le job Kafka écrit séparément dans
-`demand_predictions_stream` ; son affichage n'est pas encore raccordé au tableau
-de bord. Prometheus conserve
-les métriques techniques, mais le tableau de bord utilise les prévisions détaillées.
+Le sélecteur « Source des prévisions » choisit entre le test batch historique
+(`demand_predictions`) et le rejeu Kafka (`demand_predictions_stream`). Les deux
+panneaux utilisent la même source. La vue initiale reste sur le batch ; sélectionner
+« Rejeu Kafka » après avoir publié des prévisions streaming, puis choisir le dernier
+créneau disponible ou une plage correspondant à ses dates. Une source vide affiche
+« No data ». Les courses sources viennent de Porto et sont projetées académiquement
+sur Casablanca ; aucune n'a été observée à Casablanca. Le rejeu accéléré n'est pas
+une mesure de service temps réel. Prometheus conserve les métriques techniques.
 
 Pour vérifier la source du tableau de bord :
 
 ```powershell
 docker compose -f .\infra\compose.yaml exec -T prometheus `
   wget -qO- 'http://prediction-exporter:8000/api/forecasts?mode=latest'
+docker compose -f .\infra\compose.yaml exec -T prometheus `
+  wget -qO- 'http://prediction-exporter:8000/api/forecasts?mode=latest&source=stream'
 ```
 

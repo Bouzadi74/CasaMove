@@ -3,7 +3,7 @@
   "title": "CasaMove | Demande prévue à 30 minutes",
   "description": "Prévisions de départs de taxi par arrondissement et par créneau cible de 30 minutes. Démonstration académique fondée sur des trajets Porto projetés spatialement sur Casablanca, sans observation de trajets à Casablanca.",
   "schemaVersion": 40,
-  "version": 2,
+  "version": 3,
   "refresh": "1m",
   "timezone": "utc",
   "time": {
@@ -17,6 +17,19 @@
   ],
   "templating": {
     "list": [
+      {
+        "name": "source",
+        "label": "Source des prévisions",
+        "type": "custom",
+        "query": "Batch historique : batch,Rejeu Kafka : stream",
+        "current": {
+          "text": "Batch historique",
+          "value": "batch"
+        },
+        "options": [],
+        "includeAll": false,
+        "multi": false
+      },
       {
         "name": "mode",
         "label": "Vue",
@@ -58,7 +71,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "### Combien de départs de taxi sont prévus pour chaque arrondissement ?\nLe classement montre les **16 arrondissements pour un même créneau cible de 30 minutes**. La courbe détaille l'arrondissement choisi. En mode **Historique**, la fin de la plage temporelle choisit le créneau du classement et la plage entière détermine la courbe. En mode **Dernier créneau disponible**, le classement suit les nouvelles prévisions stockées dans Cassandra ; ajustez aussi la plage temporelle pour voir ces nouveaux créneaux sur la courbe.\n\n**Scénario académique :** les courses sources proviennent de Porto et leurs origines sont projetées sur Casablanca. Aucune course n'a été observée à Casablanca. Les valeurs actuellement chargées sont des prévisions issues du test batch historique, et non un flux temps réel."
+        "content": "### Pr?visions de d?parts par arrondissement\nChoisissez la **source** (batch historique ou rejeu Kafka), puis le cr?neau cible. Le classement compare les **16 arrondissements pour un m?me cr?neau de 30 minutes** et la courbe suit l'arrondissement s?lectionn?. En mode **Historique**, la fin de la plage temporelle choisit le cr?neau du classement ; la plage enti?re d?termine la courbe. En mode **Dernier cr?neau disponible**, les deux panneaux utilisent les derni?res pr?visions stock?es pour la source choisie.\n\n**Sc?nario acad?mique :** les courses sources viennent de Porto et leurs origines sont projet?es sur Casablanca. Aucune course n'a ?t? observ?e ? Casablanca. Le rejeu Kafka parcourt des donn?es historiques acc?l?r?es ; il ne mesure pas une disponibilit? en temps r?el."
       }
     },
     {
@@ -81,7 +94,7 @@
           "refId": "A",
           "type": "json",
           "source": "url",
-          "url": "http://prediction-exporter:8000/api/forecasts?mode=${mode}&to=${__to}",
+          "url": "http://prediction-exporter:8000/api/forecasts?mode=${mode}&to=${__to}&source=${source}",
           "parser": "backend",
           "root_selector": "$",
           "columns": [
@@ -149,7 +162,7 @@
           "refId": "A",
           "type": "json",
           "source": "url",
-          "url": "http://prediction-exporter:8000/api/history?zone_id=${zone}&mode=${mode}&from=${__from}&to=${__to}",
+          "url": "http://prediction-exporter:8000/api/history?zone_id=${zone}&mode=${mode}&from=${__from}&to=${__to}&source=${source}",
           "parser": "backend",
           "root_selector": "$",
           "columns": [

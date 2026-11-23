@@ -54,9 +54,9 @@ This guidance applies to the entire repository.
 ## Relais de la semaine 6
 
 - L'inférence Kafka de Nasr est décrite dans `docs/streaming.md`. Le contrôle du 23 novembre 2026 a confirmé 44 tests dans Spark et une démonstration de panne/reprise : 16 lignes partielles, 32 après reprise, puis 48 sur 16 zones.
-- Un essai isolé de 10 000 événements Porto a produit 1 792 prévisions dans `casamove.stream_review_20261123a` ; 392 événements ont été rejetés comme tardifs. Le CSV Porto n'est pas monotone : mesurer et traiter ce taux avant le rejeu complet.
-- Le tableau de bord actuel lit `demand_predictions` (batch historique) ; le flux écrit dans `demand_predictions_stream`. Leur raccordement reste à faire.
+- Un essai isolé de 10 000 événements Porto non triés a produit 1 792 prévisions ; 392 événements ont été rejetés comme tardifs. Le mode producteur `--ordered-replay` trie maintenant les événements. Sur les mêmes 10 000 lignes, 1 792 prévisions ont été publiées dans `demand_predictions_stream` avec zéro rejet tardif. Le rejeu du CSV entier reste à exécuter.
+- Le tableau de bord choisit désormais la table batch `demand_predictions` ou la table streaming `demand_predictions_stream`. La suite complète de 46 tests passe dans le conteneur Spark.
 
 ## Visualisation Cassandra
 
-- `scripts/dashboard-up.ps1` démarre l'API Cassandra en lecture seule, Prometheus et Grafana. Le tableau de bord provisionné dans `infra/grafana` classe les 16 prévisions d'un même créneau et affiche l'historique d'une zone. Il propose le dernier créneau disponible et une plage historique. Les données chargées restent le test batch Porto projeté ; voir `infra/README.md`.
+- `scripts/dashboard-up.ps1` démarre l'API Cassandra en lecture seule, Prometheus et Grafana. Le tableau de bord provisionné dans `infra/grafana` classe les 16 prévisions d'un même créneau et affiche l'historique d'une zone. Il propose le dernier créneau disponible, une plage historique et la source batch ou Kafka. Les données proviennent toujours du Porto projeté ; voir `infra/README.md`.

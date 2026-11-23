@@ -23,6 +23,15 @@ def target_time(milliseconds: str, slot_minutes: int):
     return datetime.fromtimestamp(epoch - epoch % (slot_minutes * 60), tz=timezone.utc)
 
 
+def prediction_table(serving: dict, source: str | None) -> str:
+    """Map a fixed dashboard source to a configured Cassandra table."""
+    if source in (None, "batch"):
+        return serving["predictions_table"]
+    if source == "stream":
+        return serving["streaming_predictions_table"]
+    raise ValueError("source must be batch or stream")
+
+
 def forecast_rows(session, keyspace: str, table: str, mode: str, to: str | None,
                   slot_minutes: int) -> list[dict]:
     from casamove.serving.batch_predictions import validate_identifier
@@ -156,13 +165,14 @@ def main() -> None:
                 else:
                     query = parse_qs(request.query)
                     value = lambda name: query.get(name, [None])[0]
+                    table = prediction_table(serving, value("source"))
                     if request.path == "/api/forecasts":
                         rows = forecast_rows(session, serving["keyspace"],
-                                             serving["predictions_table"],
+                                             table,
                                              value("mode"), value("to"), slot_minutes)
                     else:
                         rows = history_rows(session, serving["keyspace"],
-                                            serving["predictions_table"], value("zone_id"),
+                                            table, value("zone_id"),
                                             value("mode"), value("from"), value("to"),
                                             slot_minutes)
                     body = json.dumps(rows)

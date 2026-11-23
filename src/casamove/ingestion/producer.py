@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import heapq
 import json
 import os
+import tempfile
 import time
 from collections.abc import Iterator
+from contextlib import ExitStack
 from datetime import datetime
 from datetime import timezone as _timezone
 from itertools import islice
@@ -14,6 +17,7 @@ from typing import Any
 
 DEFAULT_SOURCE = Path("data/raw/porto/train.csv")
 DEFAULT_TOPIC = "casamove.raw.trips"
+SORT_CHUNK_SIZE = 25_000
 UTC = _timezone.utc  # noqa: UP017 - Keep the event module importable on Python 3.8.
 
 
@@ -42,6 +46,41 @@ def iter_trip_events(
             }
 
 
+def iter_ordered_trip_events(
+    source: Path, start_row: int = 0, max_events: int | None = None,
+    chunk_size: int = SORT_CHUNK_SIZE,
+) -> Iterator[dict[str, Any]]:
+    """Externally sort a replay by event time, retaining CSV order for ties."""
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be positive")
+    with tempfile.TemporaryDirectory(prefix="casamove-replay-") as directory:
+        chunks = []
+        pending = []
+        for ordinal, event in enumerate(iter_trip_events(source, start_row, max_events)):
+            pending.append((event["event_timestamp"], ordinal, event))
+            if len(pending) >= chunk_size:
+                chunks.append(_write_sorted_chunk(Path(directory), len(chunks), pending))
+                pending = []
+        if pending:
+            chunks.append(_write_sorted_chunk(Path(directory), len(chunks), pending))
+        with ExitStack() as stack:
+            streams = [stack.enter_context(path.open("r", encoding="utf-8")) for path in chunks]
+            merged = heapq.merge(*(
+                (json.loads(line) for line in stream) for stream in streams
+            ), key=lambda item: (item[0], item[1]))
+            for _, _, event in merged:
+                yield event
+
+
+def _write_sorted_chunk(directory: Path, index: int, events: list) -> Path:
+    path = directory / f"{index:06d}.jsonl"
+    events.sort(key=lambda item: (item[0], item[1]))
+    with path.open("w", encoding="utf-8") as stream:
+        for item in events:
+            stream.write(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\n")
+    return path
+
+
 def delivery_report(error: Any, message: Any) -> None:
     if error is not None:
         raise RuntimeError(f"Kafka delivery failed: {error}")
@@ -54,6 +93,8 @@ def publish(
     max_events: int | None,
     rate: float,
     start_row: int = 0,
+    ordered_replay: bool = False,
+    sort_chunk_size: int = SORT_CHUNK_SIZE,
 ) -> int:
     from confluent_kafka import Producer
 
@@ -75,7 +116,9 @@ def publish(
     delay = 1.0 / rate if rate else 0.0
     published = 0
 
-    for event in iter_trip_events(source, start_row, max_events):
+    events = (iter_ordered_trip_events(source, start_row, max_events, sort_chunk_size)
+              if ordered_replay else iter_trip_events(source, start_row, max_events))
+    for event in events:
         payload = json.dumps(event, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         while True:
             try:
@@ -84,6 +127,7 @@ def publish(
                     key=event["trip_id"].encode("utf-8"),
                     value=payload,
                     on_delivery=delivery_report,
+                    **({"partition": 0} if ordered_replay else {}),
                 )
                 break
             except BufferError:
@@ -115,6 +159,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=10.0,
         help="événements par seconde; utiliser 0 pour désactiver la limitation",
     )
+    parser.add_argument("--ordered-replay", action="store_true",
+                        help="trier par temps evenement pour un rejeu historique reproductible")
+    parser.add_argument("--sort-chunk-size", type=int, default=SORT_CHUNK_SIZE)
     return parser
 
 
@@ -127,6 +174,8 @@ def main() -> None:
         max_events=args.max_events,
         rate=args.rate,
         start_row=args.start_row,
+        ordered_replay=args.ordered_replay,
+        sort_chunk_size=args.sort_chunk_size,
     )
     print(f"{count} événement(s) confirmé(s) dans {args.topic}, lignes [{args.start_row}, {args.start_row + count})")
 

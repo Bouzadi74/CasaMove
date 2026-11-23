@@ -53,7 +53,7 @@ Deux références naïves sont comparées à trois modèles Spark ML :
 
 Les performances sont mesurées avec la **RMSE** et la **MAE**, globalement et pour chaque arrondissement.
 
-## Architecture Big Data cible
+## Comment fonctionne CasaMove
 
 ```mermaid
 flowchart TB
@@ -71,10 +71,12 @@ flowchart TB
     ML --> MD[(Modèle retenu)]
     MD --> SS
     SS --> CA[(Cassandra<br/>prédictions)]
-    CA --> DA[Tableau de bord<br/>optionnel]
+    MD --> BP[Prédictions batch<br/>sur le test historique]
+    BP --> CA
+    CA --> DA[Grafana<br/>classement et évolution]
 ```
 
-La plateforme finale comprend :
+La plateforme comprend :
 
 - Kafka pour transporter les événements ;
 - HDFS/Parquet pour conserver les couches Bronze, Silver, Gold et Features ;
@@ -82,7 +84,7 @@ La plateforme finale comprend :
 - Spark ML pour l'entraînement et l'évaluation ;
 - Spark Structured Streaming pour l'inférence continue ;
 - Cassandra pour servir les prédictions ;
-- Grafana en option pour leur visualisation.
+- Grafana pour comparer les prévisions par zone et suivre leur évolution.
 
 Le cluster académique cible comporte un master Spark, deux workers, un NameNode HDFS et deux DataNodes avec un facteur de réplication égal à 2.
 
@@ -124,22 +126,26 @@ src/casamove/             Package Python principal
 tests/                    Tests automatisés
 ```
 
-## Progression du projet
+## Ce que montre la démonstration
 
-```mermaid
-flowchart LR
-    S0[Étape 0<br/>cadrage] --> S1[Semaine 1<br/>plateforme]
-    S1 --> S2[Ingestion et<br/>couche Bronze]
-    S2 --> S3[Nettoyage et<br/>couche Silver]
-    S3 --> S4[Agrégation et<br/>features]
-    S4 --> S5[Modélisation<br/>Spark ML]
-    S5 --> S6[Streaming et<br/>Cassandra]
-    S6 --> S7[Évaluation et<br/>démonstration]
-```
+Pour un créneau de 30 minutes, le résultat est une estimation du **nombre de départs de taxi dans chaque arrondissement au créneau suivant**. Le tableau de bord classe les 16 arrondissements pour une même heure cible et affiche l'évolution d'une zone. Il permet de choisir entre les prévisions calculées sur le test historique et celles issues du rejeu Kafka.
 
-La semaine 1 valide déjà le socle distribué : Kafka, un master et deux workers Spark, un NameNode et deux DataNodes HDFS. Elle vérifie également la publication et la relecture d'événements Porto.
+Le rejeu Kafka parcourt des courses Porto historiques. Il permet de vérifier l'ingestion, l'inférence et la reprise après une panne ; il ne représente pas un flux de taxis observé aujourd'hui à Casablanca. Les scores RMSE/MAE mesurent la qualité de la prévision sur le jeu de test historique, selon un découpage chronologique.
 
-## Démarrage rapide
+## État du projet
+
+Le pipeline de données, l'entraînement Spark ML, la publication des prévisions dans Cassandra et la démonstration de reprise du streaming ont été réalisés. Le modèle retenu est un GBT. Le [suivi détaillé](docs/last-advancement.md) distingue les validations terminées des derniers contrôles du rejeu complet et de la présentation finale.
+
+## Explorer le dépôt
+
+- [Architecture et choix techniques](docs/architecture.md)
+- [Contrat des données](docs/data-contract.md) et [sources à installer](data/README.md)
+- [Modélisation et évaluation](docs/modelisation.md)
+- [Inférence Kafka et reprise](docs/streaming.md)
+- [Infrastructure et tableau de bord](infra/README.md)
+- [Décisions du projet](docs/decisions.md)
+
+## Démarrage local
 
 Prérequis : Docker Desktop. Python 3.11 ou 3.12 et Java 17 sont nécessaires pour exécuter les outils hors des conteneurs.
 
@@ -157,22 +163,6 @@ Pour contrôler les sources placées dans `data/raw` :
 python -m casamove inspect-data
 ```
 
-Les consignes de placement des fichiers sont détaillées dans [`data/README.md`](data/README.md). L'architecture, les contrats et l'avancement sont documentés dans [`docs/`](docs/).
-
-## Principe directeur
-
-CasaMove n'est pas uniquement un modèle entraîné dans un notebook. Le projet vise une chaîne reproductible, distribuée et vérifiable, dans laquelle chaque donnée, transformation, rejet et prédiction possède une place clairement définie.
-## Semaines 3 et 4
-
-Le [guide d’exécution](docs/semaine-3-4.md) décrit l’ingestion Porto complète,
-la grille de 30 minutes et les vérifications Spark. Le
-[contrat des données](docs/data-contract.md) fixe le schéma Parquet et les
-bornes chronologiques pour les modèles.
-
-## Streaming et reprise
-
-Après installation du modèle de Saad, lancer `./scripts/stream-run.ps1` pour
-l'inférence Kafka vers Cassandra. `./scripts/stream-demo.ps1` vérifie la reprise
-après une panne réelle du processus entre deux écritures Cassandra, avec des
-événements synthétiques isolés des données Porto. Les commandes, preuves et limites
-sont décrites dans le [guide streaming](docs/streaming.md).
+Les datasets et les modèles ne sont pas versionnés dans Git. Les placer selon le
+[guide des données](data/README.md) avant les étapes qui en dépendent. Les commandes
+du pipeline et les preuves de vérification se trouvent dans les guides liés ci-dessus.

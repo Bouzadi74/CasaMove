@@ -1,5 +1,24 @@
 # Dernier avancement — 23 novembre 2026
 
+## Rejeu trié et tableau de bord — 23 novembre
+
+- Le producteur propose `--ordered-replay` : tri externe par horodatage, ordre CSV
+  conservé en cas d'égalité, publication sur une seule partition Kafka. Le CSV
+  source reste intact.
+- Sur les **10 000 premières lignes Porto**, le rejeu trié a produit **1 792
+  prévisions** dans `casamove.demand_predictions_stream`, pour les **16 zones**.
+  Aucun événement n'a été rejeté comme tardif. Le rejeu non trié des mêmes lignes
+  en avait rejeté 392. Les autres rejets restent comptés par motif.
+- Grafana propose désormais une source « Batch historique » ou « Rejeu Kafka ».
+  L'API Cassandra renvoie les 16 prévisions streaming au dernier créneau
+  `2013-07-03T08:00:00Z`. La table streaming contient 1 792 lignes. La vue
+  historique initiale est calibrée sur juin 2014 ; sélectionner « Dernier créneau
+  disponible » pour l'extrait actuel.
+- La suite complète de **46 tests** passe dans le conteneur Spark. Le rejeu du CSV
+  entier, le contrôle de ses rejets et la démonstration finale restent à exécuter.
+  Le rejeu accéléré ne démontre pas la livraison avant le début du créneau cible
+  en temps réel ; la tolérance événementielle reste de cinq minutes.
+
 ## Contrôle du superviseur — 23 novembre
 
 - Le commit d'inférence de Nasr `56f549e` a été intégré. Le tableau de bord Cassandra
@@ -15,16 +34,13 @@
   écrit **1 792 prévisions** pour les 16 zones dans
   `casamove.stream_review_20261123a`. Les offsets des trois lots sont validés dans
   `hdfs://namenode:9000/casamove/checkpoints/stream-review-20261123a`.
-- **392 événements sur 10 000** ont été rejetés comme tardifs, dont 389 dans le
-  deuxième lot. Le CSV Porto n'est pas strictement chronologique. Le taux de rejet
-  doit être maîtrisé et documenté avant un rejeu complet du flux.
-- Le tableau de bord Grafana lit encore la table batch `demand_predictions`, tandis
-  que l'inférence Kafka publie dans `demand_predictions_stream`. Le raccordement
-  de la visualisation au flux et la démonstration finale restent à terminer.
+- **392 événements sur 10 000** ont été rejetés comme tardifs dans cet essai
+  non trié, dont 389 dans le deuxième lot. Ce constat a motivé le mode de rejeu
+  trié décrit ci-dessus.
 
 La tolérance de cinq minutes retarde la publication après le début du créneau cible ;
-ce décalage doit être expliqué ou résolu pour présenter le résultat comme une
-prévision disponible au début de chaque fenêtre de 30 minutes.
+la démonstration est présentée comme un rejeu historique, sans garantie de
+disponibilité au début de chaque fenêtre de 30 minutes.
 
 ## Inférence Kafka et reprise terminées
 
