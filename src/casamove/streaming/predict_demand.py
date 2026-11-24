@@ -90,6 +90,7 @@ def fingerprint(config, args, model_path, references):
         "state_version": 1, "config": config, "topic": args.topic,
         "bootstrap_servers": args.bootstrap_servers, "table": args.table,
         "cassandra_host": args.cassandra_host, "lateness": args.lateness_seconds,
+        "max_offsets": args.max_offsets,
         "start": args.start_utc,
     }
     digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode())
@@ -161,7 +162,7 @@ def run(args):
     if not demand_settings(config)[0] <= start < end:
         raise ValueError("Stream start must fall within the configured demand period")
     initial_state(start_epoch)
-    max_offsets = streaming["inference_max_offsets_per_trigger"]
+    max_offsets = args.max_offsets or streaming["inference_max_offsets_per_trigger"]
     if max_offsets < 1:
         raise ValueError("inference_max_offsets_per_trigger must be positive")
     boundaries = root / config["sources"]["arrondissement_boundaries"]
@@ -254,6 +255,8 @@ def build_parser():
     parser.add_argument("--cassandra-host")
     parser.add_argument("--start-utc", help="Début UTC aligné; les créneaux absents valent zéro")
     parser.add_argument("--lateness-seconds", type=int)
+    parser.add_argument("--max-offsets", type=int,
+                        help="Maximum Kafka events per micro-batch for a dedicated replay")
     parser.add_argument("--available-now", action="store_true")
     parser.add_argument("--fail-batch", type=int, help="Démonstration uniquement: panne après écriture partielle")
     return parser

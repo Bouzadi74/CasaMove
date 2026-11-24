@@ -54,8 +54,9 @@ This guidance applies to the entire repository.
 ## Relais de la semaine 6
 
 - L'inférence Kafka de Nasr est décrite dans `docs/streaming.md`. Le contrôle du 23 novembre 2026 a confirmé 44 tests dans Spark et une démonstration de panne/reprise : 16 lignes partielles, 32 après reprise, puis 48 sur 16 zones.
-- Un essai isolé de 10 000 événements Porto non triés a produit 1 792 prévisions ; 392 événements ont été rejetés comme tardifs. Le mode producteur `--ordered-replay` trie maintenant les événements. Sur les mêmes 10 000 lignes, 1 792 prévisions ont été publiées dans `demand_predictions_stream` avec zéro rejet tardif. Le rejeu du CSV entier reste à exécuter.
+- Un essai isolé de 10 000 événements Porto non triés a produit 1 792 prévisions ; 392 événements ont été rejetés comme tardifs. Le mode producteur `--ordered-replay` trie maintenant les événements. Sur les mêmes 10 000 lignes, 1 792 prévisions ont été publiées dans `demand_predictions_stream` avec zéro rejet tardif.
 - Le tableau de bord choisit désormais la table batch `demand_predictions` ou la table streaming `demand_predictions_stream`. La suite complète de 46 tests passe dans le conteneur Spark.
+- Le 24 novembre 2026, le rejeu chronologique du CSV entier a traité 1 710 670 événements en 86 micro-lots : 1 655 110 acceptés, zéro rejet tardif et 280 304 prévisions pour les 16 zones dans `demand_predictions_stream`. Les 86 commits HDFS et une relance sans nouveaux offsets ont été vérifiés. Voir `docs/validation-finale.md`.
 
 ## Visualisation Cassandra
 

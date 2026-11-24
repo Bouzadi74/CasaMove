@@ -134,7 +134,7 @@ Le rejeu Kafka parcourt des courses Porto historiques. Il permet de vérifier l'
 
 ## État du projet
 
-Le pipeline de données, l'entraînement Spark ML, la publication des prévisions dans Cassandra et la démonstration de reprise du streaming ont été réalisés. Le modèle retenu est un GBT. Le [suivi détaillé](docs/last-advancement.md) distingue les validations terminées des derniers contrôles du rejeu complet et de la présentation finale.
+Le pipeline de données, l'entraînement Spark ML, la publication des prévisions dans Cassandra et la démonstration de reprise du streaming ont été réalisés. Le modèle retenu est un GBT. Le rejeu complet des 1 710 670 courses Porto a produit 280 304 prévisions, sans rejet tardif. Le [bilan de validation](docs/validation-finale.md) décrit les preuves et les limites de cette démonstration académique.
 
 ## Explorer le dépôt
 
@@ -142,6 +142,7 @@ Le pipeline de données, l'entraînement Spark ML, la publication des prévision
 - [Contrat des données](docs/data-contract.md) et [sources à installer](data/README.md)
 - [Modélisation et évaluation](docs/modelisation.md)
 - [Inférence Kafka et reprise](docs/streaming.md)
+- [Bilan de validation de bout en bout](docs/validation-finale.md)
 - [Infrastructure et tableau de bord](infra/README.md)
 - [Décisions du projet](docs/decisions.md)
 

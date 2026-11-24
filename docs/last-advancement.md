@@ -1,4 +1,24 @@
-# Dernier avancement — 23 novembre 2026
+# Dernier avancement — 24 novembre 2026
+
+## Rejeu complet validé — 24 novembre
+
+- Les **1 710 670 lignes Porto** ont été publiées en ordre chronologique dans
+  `casamove.ordered.full.20261123` et traitées en **86 micro-lots** de 20 000
+  événements au maximum. Les 86 commits Spark sont présents dans HDFS.
+- **1 655 110 événements acceptés**, **55 560 rejetés** (3,25 %), **zéro rejet
+  tardif**. Le détail des motifs figure dans [la validation finale](validation-finale.md).
+- **280 304 prévisions** publiées et confirmées dans
+  `casamove.demand_predictions_stream`, soit 17 519 créneaux pour 16 zones.
+  Un second lancement du même checkpoint sans nouveaux événements se termine
+  avec le code 0 et ne crée aucun nouveau lot.
+- L'API du tableau de bord renvoie les 16 zones pour le créneau cible
+  `2014-06-30T23:30:00Z` et 336 points pour une courbe historique de sept jours.
+  Le README général a été mis à jour. La sélection de la source batch/stream
+  est visible dans la configuration provisionnée de Grafana. L'API de requêtes
+  Grafana renvoie une trame de 16 lignes et une trame de 336 points, sans erreur.
+- La suite de tests après ce rejeu et les derniers contrôles statiques sont
+  consignés dans le bilan de validation. Les captures et la présentation orale
+  restent à préparer par l'équipe.
 
 ## Rejeu trié et tableau de bord — 23 novembre
 
@@ -12,10 +32,11 @@
 - Grafana propose désormais une source « Batch historique » ou « Rejeu Kafka ».
   L'API Cassandra renvoie les 16 prévisions streaming au dernier créneau
   `2013-07-03T08:00:00Z`. La table streaming contient 1 792 lignes. La vue
-  historique initiale est calibrée sur juin 2014 ; sélectionner « Dernier créneau
-  disponible » pour l'extrait actuel.
+  historique initiale est calibrée sur juin 2014 ; lors de cet essai de 10 000
+  lignes, il fallait sélectionner « Dernier créneau disponible » et une plage de
+  juillet 2013 pour voir sa courbe.
 - La suite complète de **46 tests** passe dans le conteneur Spark. Le rejeu du CSV
-  entier, le contrôle de ses rejets et la démonstration finale restent à exécuter.
+  entier a ensuite été effectué le 24 novembre, comme indiqué ci-dessus.
   Le rejeu accéléré ne démontre pas la livraison avant le début du créneau cible
   en temps réel ; la tolérance événementielle reste de cinq minutes.
 
@@ -93,8 +114,8 @@ et `git diff --check` réussissent. Hors Spark : 34 tests réussis, 4 tests Spar
 ignorés. Le lanceur normal `stream-run.ps1 -AvailableNow` a aussi été exécuté
 avec succès sur le topic Porto vide, sans produire de prévision artificielle.
 
-Le CSV Porto n'est pas installé sur cette machine : le rejeu complet du flux
-Porto n'a pas été exécuté. La démonstration valide la chaîne et sa reprise avec
+Au 22 novembre, le CSV Porto n'était pas installé sur cette machine : le rejeu
+complet du flux n'avait pas été exécuté. La démonstration validait la chaîne avec
 des fixtures, pas la qualité prédictive sur de nouvelles observations. La tolérance
 de cinq minutes retarde la publication en temps événement; sans nouveau départ,
 les derniers créneaux restent ouverts. L'état coordonné par le driver est borné
@@ -143,5 +164,5 @@ docker compose -f .\infra\compose.yaml exec -T cassandra cqlsh -e `
 
 Le streaming et la démonstration de reprise identifiés à cette étape ont été
 implémentés et vérifiés le 22 novembre, comme décrit ci-dessus. Le rejeu complet
-Porto reste à exécuter après installation du CSV. La projection spatiale reste un
+Porto restait à exécuter après installation du CSV. La projection spatiale reste un
 scénario académique, pas une observation de la demande réelle à Casablanca.

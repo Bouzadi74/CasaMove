@@ -41,19 +41,37 @@ local d'environ la taille des événements JSON sérialisés. Ce mode commence �
 publier après la préparation du tri complet ou de l'extrait `--max-events`.
 
 ```powershell
-# Depuis la racine, terminal 1 : construire le producteur et publier un extrait.
+# Depuis la racine, dans un même terminal : publier puis traiter un extrait.
+$runId = Get-Date -Format 'yyyyMMddHHmmss'
+$topic = "casamove.ordered.sample.$runId"
+$checkpoint = "hdfs://namenode:9000/casamove/checkpoints/ordered-sample-$runId"
+$table = "ordered_sample_$runId"
 docker compose -f infra/compose.yaml build producer
 docker compose -f infra/compose.yaml --profile tools run --rm producer `
-  --ordered-replay --topic casamove.ordered.sample --max-events 10000 --rate 0
+  --ordered-replay --topic $topic --max-events 10000 --rate 0
 
-# Terminal 2 : nouveau checkpoint et table d'essai, sans toucher au flux normal.
-.\scripts\stream-run.ps1 -AvailableNow -Topic casamove.ordered.sample `
-  -Checkpoint hdfs://namenode:9000/casamove/checkpoints/ordered-sample-v1 `
-  -Table ordered_sample_v1
+# Nouveau checkpoint et table d'essai, sans toucher au flux normal.
+.\scripts\stream-run.ps1 -AvailableNow -Topic $topic `
+  -Checkpoint $checkpoint -Table $table
 ```
 
-Pour le CSV entier, retirer `--max-events` et choisir un autre topic, un autre
-checkpoint et une autre table. Garder ces trois noms identiques lors d'une reprise.
+Pour le CSV entier, retirer `--max-events` et choisir un autre topic et un autre
+checkpoint. La table normale `demand_predictions_stream` peut recevoir ce rejeu ;
+les clés déjà publiées par l'extrait sont remplacées à l'identique. Garder le topic,
+le checkpoint et la table identiques lors d'une reprise. Le paramètre `-MaxOffsets`
+permet de traiter plus d'événements par micro-lot pour une validation historique
+isolée ; sa valeur fait partie de l'identité du checkpoint.
+
+```powershell
+$runId = Get-Date -Format 'yyyyMMddHHmmss'
+$topic = "casamove.ordered.full.$runId"
+$checkpoint = "hdfs://namenode:9000/casamove/checkpoints/ordered-full-$runId"
+docker compose -f infra/compose.yaml --profile tools run --rm producer `
+  --ordered-replay --topic $topic --rate 0
+.\scripts\stream-run.ps1 -AvailableNow -Topic $topic `
+  -Checkpoint $checkpoint -MaxOffsets 20000
+```
+
 Ne pas mélanger le topic désordonné existant avec le topic trié. Un rejeu accéléré
 de trajets historiques ne garantit pas que les prévisions sont livrées avant le
 début de leur créneau cible en temps réel : la fermeture attend encore la progression

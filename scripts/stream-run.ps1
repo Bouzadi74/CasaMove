@@ -4,7 +4,8 @@ param(
     [string]$Topic,
     [string]$Checkpoint,
     [string]$Table,
-    [string]$StartUtc
+    [string]$StartUtc,
+    [int]$MaxOffsets
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,5 +47,6 @@ if ($Topic) { $job += @('--topic', $Topic) }
 if ($Checkpoint) { $job += @('--checkpoint', $Checkpoint) }
 if ($Table) { $job += @('--table', $Table) }
 if ($StartUtc) { $job += @('--start-utc', $StartUtc) }
+if ($MaxOffsets) { $job += @('--max-offsets', $MaxOffsets) }
 docker compose -f $compose exec -T -e PYTHONPATH=/opt/casamove/src spark-master @job
 if ($LASTEXITCODE -ne 0) { throw 'Inférence interrompue; relancez avec le même checkpoint.' }

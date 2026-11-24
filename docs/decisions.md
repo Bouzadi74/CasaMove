@@ -71,3 +71,6 @@ Add dated entries below whenever an approved decision changes.
 - La cible `demand_next_30min`, le modèle retenu et la tolérance de 300 secondes
   ne changent pas. Le rejeu accéléré ne prouve pas une disponibilité avant le
   début du créneau cible en temps réel.
+- Un rejeu historique isolé peut augmenter la limite d'offsets par micro-lot via
+  `-MaxOffsets`, sans modifier la limite par défaut. La valeur entre dans
+  l'empreinte du checkpoint et doit rester identique lors des reprises.
