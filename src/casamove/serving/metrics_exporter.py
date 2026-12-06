@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 from datetime import timezone
@@ -32,12 +33,29 @@ def prediction_table(serving: dict, source: str | None) -> str:
     raise ValueError("source must be batch or stream")
 
 
+def read_zone_names(path: Path) -> dict[str, str]:
+    """Load the canonical arrondissement code/name reference for display."""
+    names = {}
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            code, name = row["code"].strip(), row["name_fr"].strip()
+            if not code or not name or code in names:
+                raise ValueError(f"Invalid or duplicate arrondissement label: {code!r}")
+            names[code] = name
+    if not names:
+        raise ValueError("Arrondissement reference is empty")
+    return names
+
+
 def forecast_rows(session, keyspace: str, table: str, mode: str, to: str | None,
-                  slot_minutes: int) -> list[dict]:
+                  slot_minutes: int, zone_names: dict[str, str]) -> list[dict]:
     from casamove.serving.batch_predictions import validate_identifier
 
     qualified = f"{validate_identifier(keyspace, 'keyspace')}.{validate_identifier(table, 'table')}"
     zones = sorted(row.zone_id for row in session.execute(f"SELECT DISTINCT zone_id FROM {qualified}"))
+    missing = set(zones) - zone_names.keys()
+    if missing:
+        raise ValueError(f"Missing arrondissement names for codes: {sorted(missing)}")
     if mode == "latest":
         latest = [session.execute(
             f"SELECT target_slot_start FROM {qualified} WHERE zone_id = %s "
@@ -60,7 +78,8 @@ def forecast_rows(session, keyspace: str, table: str, mode: str, to: str | None,
             (zone, target),
         ).one()
         if row is not None:
-            rows.append({"zone_id": zone, "target_slot_start": target.replace(tzinfo=timezone.utc)
+            rows.append({"zone_id": zone, "zone_name": zone_names[zone],
+                         "target_slot_start": target.replace(tzinfo=timezone.utc)
                          .isoformat().replace("+00:00", "Z"), "prediction": row.prediction,
                          "model_name": row.model_name})
     return sorted(rows, key=lambda row: row["prediction"], reverse=True)
@@ -144,6 +163,8 @@ def main() -> None:
     config_path = Path(os.environ.get("CASAMOVE_CONFIG", "config/casamove.yaml"))
     configuration = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     serving = configuration["serving"]
+    root = config_path.resolve().parent.parent
+    zone_names = read_zone_names(root / configuration["sources"]["arrondissement_attributes"])
     slot_minutes = configuration["project"]["slot_minutes"]
     host = os.environ.get("CASAMOVE_CASSANDRA_HOST", serving["cassandra_host"])
     cluster = Cluster([host], port=serving["cassandra_port"])
@@ -169,7 +190,8 @@ def main() -> None:
                     if request.path == "/api/forecasts":
                         rows = forecast_rows(session, serving["keyspace"],
                                              table,
-                                             value("mode"), value("to"), slot_minutes)
+                                             value("mode"), value("to"), slot_minutes,
+                                             zone_names)
                     else:
                         rows = history_rows(session, serving["keyspace"],
                                             table, value("zone_id"),

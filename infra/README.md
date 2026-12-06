@@ -54,7 +54,8 @@ Depuis la racine du dépôt, après la publication batch des prédictions :
 powershell -ExecutionPolicy Bypass -File .\scripts\dashboard-up.ps1
 ```
 
-Ouvrir <http://localhost:3000/d/casamove-predictions>. La connexion locale utilise
+Ouvrir [la vue de démonstration du rejeu Kafka, du 24 au 30 juin 2014](http://localhost:3000/d/casamove-predictions/casamove-7c-demande-prevue-a-30-minutes?orgId=1&from=2014-06-24T00:00:00Z&to=2014-06-30T23:30:00Z&timezone=utc&var-source=stream&var-mode=historical&var-zone=06.141.01.03).
+La connexion locale utilise
 `admin` et le mot de passe `admin` par défaut ; définir `GRAFANA_ADMIN_PASSWORD`
 avant le premier démarrage pour choisir un autre mot de passe. Les volumes Grafana
 et Prometheus conservent leur état entre les démarrages.
@@ -68,7 +69,16 @@ pour explorer le test batch. En mode historique, la borne finale sélectionne le
 créneau du classement ; la plage complète définit la courbe (31 jours au maximum).
 Quand de nouveaux créneaux sont publiés, régler aussi la plage temporelle sur leurs
 dates pour les voir sur la courbe.
+Si Grafana affiche « Last 30 minutes » ou `now-30m`, les panneaux historiques sont
+vides : les prévisions enregistrées couvrent 2013–2014, pas l'heure actuelle.
+Revenir à la plage du 24 au 30 juin 2014 en UTC ou rouvrir le lien de démonstration.
 L'horodatage est affiché en UTC. Les valeurs sont les sorties brutes du modèle.
+La table affiche le **nom français et le code** de chaque arrondissement ; le
+menu de la courbe utilise les noms tout en envoyant les codes à l'API. Les noms
+proviennent de `sources.arrondissement_attributes` dans `config/casamove.yaml`.
+Le référentiel local doit être présent lors du démarrage de l'exporteur. Une
+prévision associée à un code absent de ce référentiel est signalée comme erreur,
+au lieu d'être attribuée silencieusement à une autre zone.
 
 Le sélecteur « Source des prévisions » choisit entre le test batch historique
 (`demand_predictions`) et le rejeu Kafka (`demand_predictions_stream`). Les deux

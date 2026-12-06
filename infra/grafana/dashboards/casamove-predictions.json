@@ -3,7 +3,7 @@
   "title": "CasaMove | Demande prévue à 30 minutes",
   "description": "Prévisions de départs de taxi par arrondissement et par créneau cible de 30 minutes. Démonstration académique fondée sur des trajets Porto projetés spatialement sur Casablanca, sans observation de trajets à Casablanca.",
   "schemaVersion": 40,
-  "version": 3,
+  "version": 5,
   "refresh": "1m",
   "timezone": "utc",
   "time": {
@@ -34,9 +34,9 @@
         "name": "mode",
         "label": "Vue",
         "type": "custom",
-        "query": "Historique : historical,Dernier créneau disponible : latest",
+        "query": "Historique (2013–2014) : historical,Dernier créneau disponible : latest",
         "current": {
-          "text": "Historique",
+          "text": "Historique (2013–2014)",
           "value": "historical"
         },
         "options": [],
@@ -47,9 +47,9 @@
         "name": "zone",
         "label": "Arrondissement (courbe)",
         "type": "custom",
-        "query": "06.141.01.01,06.141.01.03,06.141.01.07,06.141.01.11,06.141.01.13,06.141.01.21,06.141.01.23,06.141.01.25,06.141.01.31,06.141.01.41,06.141.01.51,06.141.01.53,06.141.01.61,06.141.01.63,06.141.01.71,06.141.01.73",
+        "query": "Al-Fida : 06.141.01.11,Anfa : 06.141.01.01,Asoukhour Assawda : 06.141.01.23,Aïn-Chock : 06.141.01.41,Aïn-Sebaâ : 06.141.01.21,Ben-M'sick : 06.141.01.61,Hay-Hassani : 06.141.01.31,Hay-Mohammadi : 06.141.01.25,Maârif : 06.141.01.03,Mers-Sultan : 06.141.01.13,Moulay Rachid : 06.141.01.71,Sbata : 06.141.01.63,Sidi Belyout : 06.141.01.07,Sidi Bernoussi : 06.141.01.51,Sidi Moumen : 06.141.01.53,Sidi Othmane : 06.141.01.73",
         "current": {
-          "text": "06.141.01.01",
+          "text": "Anfa",
           "value": "06.141.01.01"
         },
         "options": [],
@@ -71,17 +71,17 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "### Pr?visions de d?parts par arrondissement\nChoisissez la **source** (batch historique ou rejeu Kafka), puis le cr?neau cible. Le classement compare les **16 arrondissements pour un m?me cr?neau de 30 minutes** et la courbe suit l'arrondissement s?lectionn?. En mode **Historique**, la fin de la plage temporelle choisit le cr?neau du classement ; la plage enti?re d?termine la courbe. En mode **Dernier cr?neau disponible**, les deux panneaux utilisent les derni?res pr?visions stock?es pour la source choisie.\n\n**Sc?nario acad?mique :** les courses sources viennent de Porto et leurs origines sont projet?es sur Casablanca. Aucune course n'a ?t? observ?e ? Casablanca. Le rejeu Kafka parcourt des donn?es historiques acc?l?r?es ; il ne mesure pas une disponibilit? en temps r?el."
+        "content": "### Lire le classement\nChaque ligne donne le **nom et le code** d'un arrondissement, puis le nombre de départs de taxi **prévus pour le même créneau cible de 30 minutes**. Les décimales sont des estimations du modèle, pas des fractions de course. Le menu **Arrondissement (courbe)** choisit seulement la zone du graphique. En mode **Dernier créneau disponible**, \"dernier\" signifie le plus récent dans les données stockées, et non l'heure actuelle.\n\n**Pour voir les données :** choisissez une plage entre juillet 2013 et juin 2014. La plage Grafana \"Last 30 minutes\" pointe sur aujourd'hui et ne contient aucune prévision de ce rejeu historique. Pour la démonstration, utilisez du 24 au 30 juin 2014 en UTC.\n\n**Scénario académique :** les courses sources viennent de Porto et leurs origines sont projetées sur Casablanca. Aucune course n'a été observée à Casablanca. Le rejeu Kafka parcourt des données historiques accélérées ; il ne mesure pas une disponibilité en temps réel."
       }
     },
     {
       "id": 2,
       "type": "table",
       "title": "Demande prévue par arrondissement pour le créneau cible (courses / 30 min)",
-      "description": "Valeurs brutes du modèle, triées par ordre décroissant. Le créneau cible est identique pour toutes les zones; l'heure affichée est en UTC.",
+      "description": "Noms et codes du référentiel des arrondissements ; prévisions brutes triées par ordre décroissant. Le créneau cible est commun aux 16 zones, en UTC.",
       "gridPos": {
         "h": 16,
-        "w": 12,
+        "w": 15,
         "x": 0,
         "y": 8
       },
@@ -99,8 +99,13 @@
           "root_selector": "$",
           "columns": [
             {
-              "selector": "zone_id",
+              "selector": "zone_name",
               "text": "Arrondissement",
+              "type": "string"
+            },
+            {
+              "selector": "zone_id",
+              "text": "Code",
               "type": "string"
             },
             {
@@ -145,12 +150,12 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "Évolution des prévisions — arrondissement ${zone}",
+      "title": "Évolution des prévisions — ${zone:text}",
       "description": "Prévisions du nombre de départs par créneau cible de 30 minutes. En mode dernier créneau, affiche les sept derniers jours disponibles; en mode historique, la plage du sélecteur temporel.",
       "gridPos": {
         "h": 16,
-        "w": 12,
-        "x": 12,
+        "w": 9,
+        "x": 15,
         "y": 8
       },
       "datasource": {

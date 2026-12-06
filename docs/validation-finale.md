@@ -80,8 +80,10 @@ docker compose -f infra/compose.yaml exec -T prometheus `
   wget -qO- 'http://prediction-exporter:8000/api/forecasts?mode=latest&source=stream'
 ```
 
-Ouvrir <http://localhost:3000/d/casamove-predictions> et sélectionner
-**Source des prévisions : Rejeu Kafka** puis **Vue : Dernier créneau disponible**.
+Ouvrir [la vue de démonstration avec la plage historique correcte](http://localhost:3000/d/casamove-predictions/casamove-7c-demande-prevue-a-30-minutes?orgId=1&from=2014-06-24T00:00:00Z&to=2014-06-30T23:30:00Z&timezone=utc&var-source=stream&var-mode=historical&var-zone=06.141.01.03).
+Elle sélectionne **Rejeu Kafka**, **Historique (2013–2014)**, Maârif et la
+semaine du 24 au 30 juin 2014. Une URL contenant `from=now-30m` affiche
+« No data » car le jeu ne contient pas de prévisions actuelles.
 La plage historique initiale du tableau de bord couvre déjà la dernière semaine
 du jeu Porto. Le sélecteur Batch historique permet de revenir aux prévisions du
 jeu de test. L'API renvoie 16 lignes pour un même créneau cible ; la courbe de

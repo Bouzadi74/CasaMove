@@ -74,3 +74,34 @@ Add dated entries below whenever an approved decision changes.
 - Un rejeu historique isolé peut augmenter la limite d'offsets par micro-lot via
   `-MaxOffsets`, sans modifier la limite par défaut. La valeur entre dans
   l'empreinte du checkpoint et doit rester identique lors des reprises.
+
+## 28 novembre 2026 — Libellés du tableau de bord
+
+- Le classement affiche le nom français et le code de chaque arrondissement.
+  L'API lit les noms dans le référentiel d'attributs configuré ; un code de
+  prévision sans correspondance est signalé. Le sélecteur de courbe montre les
+  noms et garde les codes comme valeurs de requête. La cible et les prévisions
+  du modèle ne changent pas.
+
+## 30 novembre 2026 — Interface de reporting
+
+- Une application locale distincte de Grafana explore les prévisions par créneau
+  et arrondissement, avec la géographie Casablanca, le classement et le comptage
+  Gold observé du même créneau cible. Les Gold complets sont matérialisés dans
+  `demand_actuals` pour éviter une requête Spark à chaque interaction.
+- Le bouton Play rejoue 10 000 événements Porto triés via Kafka et le modèle GBT
+  existant. Topic et checkpoint sont isolés par exécution ; la table Cassandra
+  `demand_predictions_demo` est réservée à cette démonstration et vidée au départ.
+  Les données de production académique et le contrat ML ne changent pas.
+
+## 30 novembre 2026 — Durées de trajet dans le reporting
+
+- Le reporting ajoute des statistiques par arrondissement calculées sur les
+  courses Silver acceptées. La durée `duration_estimate_seconds` vaut
+  `(trajectory_points - 1) × 15` ; elle est présentée comme une estimation,
+  agrégée sur toute la période Porto 2013–2014, indépendamment du créneau
+  de prévision sélectionné. Les valeurs sont matérialisées dans Cassandra
+  pour éviter une lecture HDFS à chaque interaction.
+- Le bilan Silver des rejets est affiché au niveau du jeu de données, avec les
+  motifs et leurs taux. Les enregistrements rejetés sans zone valide ne sont
+  pas attribués artificiellement à un arrondissement.

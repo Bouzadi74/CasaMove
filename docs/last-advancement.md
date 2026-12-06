@@ -1,4 +1,20 @@
-# Dernier avancement — 24 novembre 2026
+# Dernier avancement — 28 novembre 2026
+
+## Noms des arrondissements dans Grafana — 28 novembre
+
+- Le classement affiche désormais **le nom français et le code** de chaque zone.
+  L'API lit `name_fr` dans le CSV des attributs configuré et refuse un code sans
+  correspondance. Le menu de la courbe montre les noms tout en envoyant les codes
+  à l'API ; le titre de la courbe utilise le nom choisi.
+- Les 16 correspondances du CSV et du GeoJSON locaux concordent. L'API en cours
+  d'exécution renvoie les 16 noms et codes. La requête du panneau Grafana produit
+  une trame de 16 lignes avec les deux colonnes, sans erreur.
+- **48 tests** passent dans le conteneur Spark après ce changement. Les sorties
+  de prédiction et le contrat ML ne changent pas.
+- Une capture « No data » provenait d'une URL Grafana avec `from=now-30m` en
+  mode Historique. Le dernier créneau enregistré est en juin 2014. Le tableau
+  de bord signale désormais cette plage et `dashboard-up.ps1` affiche un lien
+  direct vers le rejeu Kafka du 24 au 30 juin 2014 en UTC.
 
 ## Rejeu complet validé — 24 novembre
 

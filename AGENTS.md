@@ -61,3 +61,6 @@ This guidance applies to the entire repository.
 ## Visualisation Cassandra
 
 - `scripts/dashboard-up.ps1` démarre l'API Cassandra en lecture seule, Prometheus et Grafana. Le tableau de bord provisionné dans `infra/grafana` classe les 16 prévisions d'un même créneau et affiche l'historique d'une zone. Il propose le dernier créneau disponible, une plage historique et la source batch ou Kafka. Les données proviennent toujours du Porto projeté ; voir `infra/README.md`.
+- Le tableau de bord affiche les noms français et codes des 16 arrondissements. L'API lit `name_fr` depuis le CSV d'attributs configuré, et le menu de courbe garde le code comme valeur sous le nom affiché. Le référentiel local doit être disponible au démarrage de l'exporteur.
+- Le 28 novembre 2026, les 16 correspondances CSV/GeoJSON ont été vérifiées, l'API et la requête du panneau Grafana renvoient les noms et codes, et les 48 tests passent dans le conteneur Spark.
+- Pour la démonstration Grafana, utiliser la plage historique 24–30 juin 2014 UTC affichée par `scripts/dashboard-up.ps1`. Une URL `from=now-30m` en mode Historique renvoie « No data » puisque les données sont de 2013–2014.

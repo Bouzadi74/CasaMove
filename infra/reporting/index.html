@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CasaMove · Observatoire de la demande</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/duration.css">
+  <link rel="stylesheet" href="/quality.css">
+  <link rel="stylesheet" href="/navigation.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand"><span class="brand-mark">C</span><div><strong>CasaMove</strong><small>OBSERVATOIRE</small></div></div>
+      <div class="rail-label">EXPLORER</div>
+      <button class="nav active" data-view="history"><span>◫</span> Analyse historique</button>
+      <button class="nav" data-view="replay"><span>◉</span> Rejeu en direct</button>
+      <div class="rail-foot"><span class="live-dot"></span> PORTO → CASABLANCA<br><small>Simulation académique · 2013–2014</small></div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="breadcrumb">CASAMOVE <span>/</span> <span id="crumb">ANALYSE HISTORIQUE</span></div></header>
+      <section class="hero"><div><div class="eyebrow"><i></i> PORTO · SCÉNARIO CASABLANCA</div><h1>Prévisions de <em>départs de taxi</em></h1><p>Choisissez un créneau de 30 minutes pour comparer les 16 arrondissements.</p></div></section>
+      <section id="history-view">
+        <div class="control-bar"><div class="control-heading"><span class="label">HISTORIQUE</span><strong>Choisir un créneau</strong></div><label>Source <select id="source"><option value="stream">Rejeu Kafka · historique complet</option><option value="batch">Batch · jeu de test</option></select></label><div class="slot-control"><label for="slot">Créneau UTC</label><div class="slot-stepper"><button id="previous-slot" type="button" aria-label="Créneau précédent de 30 minutes" title="Créneau précédent">‹</button><input id="slot" type="datetime-local" step="1800" value="2014-06-30T23:30"><button id="next-slot" type="button" aria-label="Créneau suivant de 30 minutes" title="Créneau suivant">›</button></div></div><button id="load" class="primary">Afficher <span>↗</span></button></div>
+        <p id="source-help" class="source-help"></p>
+        <div class="notice">Les courses ont été enregistrées à <strong>Porto</strong>, puis leurs points de départ ont été transposés sur Casablanca.</div>
+        <div class="kpis history-kpis"><article class="kpi"><span>DEMANDE PRÉVUE · VILLE</span><strong id="total">—</strong><small>départs estimés / 30 min</small></article><article class="kpi"><span>ZONE LA PLUS SOLLICITÉE</span><strong id="top-zone">—</strong><small id="top-share">—</small></article><article class="kpi"><span>DEMANDE OBSERVÉE · VILLE</span><strong id="actual-total">—</strong><small>comptage Gold / 30 min</small></article></div>
+        <div class="grid"><section class="panel map-panel"><div class="panel-head"><div><span class="label">CARTE</span><h2>Départs prévus par arrondissement</h2></div><span class="badge">16 ZONES</span></div><div class="map-wrap"><svg id="map" viewBox="0 0 760 500" role="img" aria-label="Carte des arrondissements de Casablanca"></svg><div class="map-key"><span>FAIBLE</span><div></div><span>FORTE</span></div></div><div class="panel-foot">Cliquez sur une zone pour voir son détail et sa durée moyenne estimée.</div></section><section class="panel ranking"><div class="panel-head"><div><span class="label">CLASSEMENT</span><h2>Arrondissements par demande prévue</h2></div><span class="badge">CE CRÉNEAU</span></div><div id="ranking" class="ranking-list"></div></section></div>
+        <div class="grid lower"><section class="panel"><div class="panel-head"><div><span class="label">ÉVOLUTION</span><h2 id="trend-title">Prévu et observé</h2></div><select id="zone-select"></select></div><svg id="chart" viewBox="0 0 760 210" role="img" aria-label="Évolution des prévisions"></svg><div class="panel-foot">Sept jours précédents · <span style="color:#f19b66">—</span> prévu · <span style="color:#8fd1c1">- -</span> observé · départs / 30 min.</div></section><section class="panel insight"><div class="panel-head"><div><span class="label">ARRONDISSEMENT</span><h2>Détail du créneau</h2></div></div><div id="insight-body"></div></section></div>
+        <section class="panel duration-panel"><div class="panel-head"><div><span class="label">COURSES ACCEPTÉES · SILVER</span><h2>Durées estimées par arrondissement</h2></div><span class="badge">JUIL. 2013 – JUIN 2014</span></div><p class="duration-note">Une durée estimée vaut (nombre de points GPS − 1) × 15 secondes. Ce n’est pas une durée mesurée au chronomètre. Ces statistiques portent sur toute la période, quel que soit le créneau choisi plus haut.</p><div id="duration-selected" class="duration-selected"></div><div class="duration-table-wrap"><table class="duration-table"><thead><tr><th>Arrondissement</th><th>Courses</th><th>Moyenne</th><th>Médiane</th><th>90 % sous</th></tr></thead><tbody id="duration-rows"></tbody></table></div></section>
+        <section class="panel quality-panel"><div class="panel-head"><div><span class="label">CONTRÔLE SILVER</span><h2>Courses acceptées et rejetées</h2></div></div><div id="quality-summary" class="quality-summary"></div><div id="quality-reasons" class="quality-reasons"></div><p class="duration-note">Les courses rejetées ne sont pas comptées dans la demande Gold. Certaines n’ont pas d’arrondissement fiable : leurs rejets sont donc présentés pour tout le jeu de données.</p></section>
+        <section class="method"><span class="label">INTERPRÉTER LES CHIFFRES</span><p>La précision du modèle se mesure sur le jeu de test (mai–juin 2014). Les prévisions des périodes d’entraînement et de validation sont utiles pour explorer l’historique, pas pour annoncer une performance indépendante.</p></section>
+      </section>
+      <section id="replay-view" hidden><div class="replay-hero"><div class="eyebrow"><i></i> REJEU HISTORIQUE</div><h2>Suivre les prévisions <em>pendant le calcul</em></h2><p>Le bouton envoie 10 000 courses de Porto, dans l’ordre des dates, à Kafka. Spark calcule les prévisions et la carte se met à jour à mesure qu’elles sont enregistrées.</p><div class="replay-actions"><button id="play" class="primary">▶ Lancer le rejeu</button><span id="replay-status">Prêt à démarrer</span></div></div><div class="flow"><span>PORTO CSV</span><b>→</b><span>KAFKA</span><b>→</b><span>SPARK + GBT</span><b>→</b><span>CASSANDRA</span><b>→</b><span>CARTE</span></div><div class="kpis"><article class="kpi"><span>ÉTAT DU REJEU</span><strong id="run-state">Prêt</strong><small id="run-id">—</small></article><article class="kpi"><span>ÉVÉNEMENTS PUBLIÉS</span><strong id="published">0</strong><small>sur 10 000</small></article><article class="kpi"><span>DERNIER CRÉNEAU CALCULÉ</span><strong id="live-slot">—</strong><small>date historique UTC</small></article><article class="kpi"><span>PRÉVISIONS DU CRÉNEAU</span><strong id="live-count">0 / 16</strong><small>arrondissements</small></article></div><div class="grid"><section class="panel map-panel"><div class="panel-head"><div><span class="label">CARTE</span><h2>Dernier créneau calculé</h2></div><span class="badge pulse">REJEU</span></div><div class="map-wrap"><svg id="live-map" viewBox="0 0 760 500" role="img" aria-label="Carte du rejeu"></svg></div></section><section class="panel ranking"><div class="panel-head"><div><span class="label">CLASSEMENT</span><h2>Départs prévus</h2></div></div><div id="live-ranking" class="ranking-list"></div></section></div><div class="notice">Il s’agit d’un <strong>rejeu accéléré de courses historiques</strong>, pas d’un flux actuel à Casablanca. La prévision apparaît quand Spark a terminé le créneau correspondant.</div></section>
+      <footer>Données de courses : Porto Taxi Trajectories (2013–2014). Géographie : Morocco Communes / © OpenStreetMap contributors, ODbL 1.0.</footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

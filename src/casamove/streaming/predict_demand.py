@@ -233,7 +233,7 @@ def run(args):
         writer = (source.writeStream.queryName("casamove_demand_inference")
                   .option("checkpointLocation", args.checkpoint).foreachBatch(process))
         writer = writer.trigger(availableNow=True) if args.available_now else writer.trigger(
-            processingTime=streaming["trigger_interval"]
+            processingTime=args.trigger_interval or streaming["trigger_interval"]
         )
         query = writer.start()
         print(json.dumps({"query_id": str(query.id), "run_id": str(query.runId),
@@ -257,6 +257,7 @@ def build_parser():
     parser.add_argument("--lateness-seconds", type=int)
     parser.add_argument("--max-offsets", type=int,
                         help="Maximum Kafka events per micro-batch for a dedicated replay")
+    parser.add_argument("--trigger-interval", help="Processing interval for a dedicated replay")
     parser.add_argument("--available-now", action="store_true")
     parser.add_argument("--fail-batch", type=int, help="Démonstration uniquement: panne après écriture partielle")
     return parser

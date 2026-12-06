@@ -1,6 +1,7 @@
 # ruff: noqa: UP017 - tests also run in the Python 3.8 Spark image
 
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -10,6 +11,7 @@ from casamove.serving.metrics_exporter import (
     forecast_rows,
     history_rows,
     prediction_table,
+    read_zone_names,
     target_time,
 )
 
@@ -67,16 +69,36 @@ class ForecastSession:
 
 
 def test_forecast_ranking_uses_one_target_slot_for_all_zones():
-    rows = forecast_rows(ForecastSession(), "casamove", "demand_predictions", "latest", None, 30)
+    names = {"06.141.01.01": "Anfa", "06.141.01.03": "Maârif"}
+    rows = forecast_rows(ForecastSession(), "casamove", "demand_predictions", "latest", None, 30,
+                         names)
     assert [row["zone_id"] for row in rows] == ["06.141.01.01", "06.141.01.03"]
+    assert [row["zone_name"] for row in rows] == ["Anfa", "Maârif"]
     assert {row["target_slot_start"] for row in rows} == {"2014-06-30T23:30:00Z"}
     assert [row["prediction"] for row in rows] == [3.0, 1.0]
 
 
 def test_historical_forecast_floors_to_half_hour():
     instant = str(int(datetime(2014, 6, 30, 23, 47, tzinfo=timezone.utc).timestamp() * 1000))
-    rows = forecast_rows(ForecastSession(), "casamove", "demand_predictions", "historical", instant, 30)
+    names = {"06.141.01.01": "Anfa", "06.141.01.03": "Maârif"}
+    rows = forecast_rows(ForecastSession(), "casamove", "demand_predictions", "historical", instant,
+                         30, names)
     assert [row["prediction"] for row in rows] == [3.0, 1.0]
+
+
+def test_forecast_rejects_zone_missing_from_reference():
+    with pytest.raises(ValueError, match="Missing arrondissement names"):
+        forecast_rows(ForecastSession(), "casamove", "demand_predictions", "latest", None,
+                      30, {"06.141.01.01": "Anfa"})
+
+
+def test_read_zone_names_preserves_accents_and_rejects_duplicate_codes(tmp_path: Path):
+    source = tmp_path / "arrondissements.csv"
+    source.write_text("code,name_fr\n06.141.01.03,Maârif\n06.141.01.01,Anfa\n", encoding="utf-8")
+    assert read_zone_names(source) == {"06.141.01.03": "Maârif", "06.141.01.01": "Anfa"}
+    source.write_text("code,name_fr\n06.141.01.03,Maârif\n06.141.01.03,Autre\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        read_zone_names(source)
 
 
 def test_zone_history_and_range_limit():

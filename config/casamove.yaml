@@ -58,6 +58,9 @@ serving:
   keyspace: casamove
   predictions_table: demand_predictions
   streaming_predictions_table: demand_predictions_stream
+  actuals_table: demand_actuals
+  duration_stats_table: trip_duration_stats
+  rejection_stats_table: trip_rejection_stats
 
 ml:
   train_months: 9
